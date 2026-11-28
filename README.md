@@ -1,6 +1,6 @@
 # ConvertBox
 
-> 最新バージョン: 1.4.0（2026-11-01）。一括変換・品質プリセット・画像のサイズと向き・中止と再実行に対応しました。
+> 最新バージョン: 1.4.0（2026-11-28）。一括変換・品質プリセット・画像のサイズと向き・中止と再実行に対応し、アイコンを刷新しました。
 
 ConvertBox は、Windows向けのインストール不要・ポータブルEXE版ファイル変換アプリです。
 
@@ -40,7 +40,7 @@ ImageのSVG出力は、変換元画像をSVG内へ埋め込んで表示を保つ
 
 ## 使い方
 
-配布用ZIPは `ConvertBox-Portable-1.4.0.zip` です。開発者は下記のビルド手順で生成できます。公開済みの配布版はGitHub Releasesから取得できます。
+配布用ZIP `ConvertBox-Portable-1.4.0.zip` は [GitHub Releases](https://github.com/aki-sho/ConvertBox/releases/tag/v1.4.0) から取得できます。
 
 1. ZIPを展開します。
 2. 作成された `ConvertBox-Portable-1.4.0` フォルダを、書き込み可能な場所へ置きます。
@@ -91,6 +91,8 @@ EXEと同じ場所へデータを書き込むため、`Program Files` など一�
 
 開発時のみNode.jsとnpmを使用します。ユーザー配布用EXEの実行には不要です。
 
+GitHubから取り直した場合は、[同梱バイナリの準備](portable/bin/README.md)に従って `ffmpeg.exe` と `ffprobe.exe` を配置してください。
+
 ```powershell
 npm install
 npm start
@@ -117,7 +119,8 @@ ZIPを展開すると、次の構成になります。
 ```text
 ConvertBox-Portable-1.4.0/
 ├─ ConvertBox-Portable-1.4.0.exe
-└─ README.txt
+├─ README.txt
+└─ THIRD_PARTY_NOTICES.md
 ```
 
 ## GitHubへ登録する時の考え方
@@ -138,7 +141,7 @@ GitHubへ登録する場合は、ソースコード、README、ライセンス�
 
 `dist/` のEXE、ZIP、チェックサムは通常コミットへ含めません。GitHub Releasesの成果物として添付する想定ですが、現在のEXEとZIPにはGPL有効のFFmpegが含まれています。対応する正確なソースコードとビルド情報を同時に提供できる状態になるまで、公開Releaseへ添付しないでください。
 
-ローカルGitリポジトリは初期化済みで、既定ブランチは `main` です。リモートリポジトリの登録、コミット、GitHubへの送信は行っていません。
+開発を再開するときは [ConvertBoxのGitHubリポジトリ](https://github.com/aki-sho/ConvertBox) の `main` をクローンしてください。
 
 ## 主なフォルダ構成
 
