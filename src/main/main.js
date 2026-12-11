@@ -3,7 +3,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { pathToFileURL } = require("node:url");
 const { app, BrowserWindow, dialog, ipcMain, shell } = require("electron");
-const { getHelpInfo, sendFeedback, checkRelease, readNotices, RELEASE_URL } = require("./help");
+const { getHelpInfo, sendFeedback, checkRelease, readNotices, RELEASE_URL, SUPPORT_URL } = require("./help");
 const { FORMATS, CONVERSION_FORMATS, inferCategory, getExtension } = require("../shared/formats");
 const { validateConversionRequest, isTrustedSender, assertTemporaryPath, assertWorkingDirectory } = require("./security");
 const { LIMITS, assertInputFile } = require("../converter/resourceLimits");
@@ -465,6 +465,7 @@ handle("help:check-release", () => checkRelease(app.getVersion()));
 handle("help:open-release", async () => {
   await shell.openExternal(RELEASE_URL);
 });
+handle("help:open-support", () => shell.openExternal(SUPPORT_URL));
 handle("help:send-feedback", async (_event, report) => {
   if (feedbackSending) return { status: "busy" };
   feedbackSending = true;

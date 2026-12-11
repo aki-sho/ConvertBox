@@ -1,6 +1,6 @@
 # ConvertBox
 
-> v1.6.0。設定の復元、既存ファイルの上書き防止、Windows向けランタイムとHEICデコーダーの更新を含みます。
+> v1.6.1。ヘルプのお問い合わせ案内、利用許諾、プライバシーポリシーを更新しました。
 
 ConvertBox は、Windows向けのインストール不要・ポータブルEXE版ファイル変換アプリです。
 
@@ -69,7 +69,7 @@ Windowsの警告が表示される場合があります。現在の配布EXEに�
 
 変換カテゴリ、カテゴリごとの変換先形式、品質、画像のサイズ・向き、一括保存先は再起動後に復元します。変換キューと選択中の元ファイルはセッション内で管理します。
 
-[プライバシーポリシー](PRIVACY.md)と[利用許諾契約](EULA.txt)を同梱しています。公開の問い合わせ先は [ConvertBox Issues](https://github.com/aki-sho/ConvertBox/issues) です。個人情報を含む内容は公開Issuesに記載しないでください。
+[プライバシーポリシー](https://github.com/aki-sho/ConvertBox/blob/main/PRIVACY.md)と[利用許諾契約](EULA.txt)は配布物にも収録しています。公開の問い合わせ先は [ConvertBox Issues](https://github.com/aki-sho/ConvertBox/issues) です。アプリの「ヘルプ」→「バージョン情報」から開けます。Issuesは公開されるため、個人情報、ファイル名・パス、認証情報、機密情報は投稿しないでください。公開できない相談には、アプリ内の報告フォームを利用してください。
 
 ## ポータブル方針
 
@@ -121,16 +121,16 @@ npm run release:portable
 成果物は `dist/<バージョン>/` に作成します。単体EXEは展開不要で配布でき、ZIPは展開済みアプリを収録するので、展開後に `ConvertBox.exe` から起動できます。各配布ファイルのSHA-256を生成します。
 
 ```text
-dist/1.6.0/ConvertBox-Portable-1.6.0.exe
-dist/1.6.0/ConvertBox-Portable-1.6.0.exe.sha256
-dist/1.6.0/ConvertBox-Portable-1.6.0.zip
-dist/1.6.0/ConvertBox-Portable-1.6.0.zip.sha256
+dist/1.6.1/ConvertBox-Portable-1.6.1.exe
+dist/1.6.1/ConvertBox-Portable-1.6.1.exe.sha256
+dist/1.6.1/ConvertBox-Portable-1.6.1.zip
+dist/1.6.1/ConvertBox-Portable-1.6.1.zip.sha256
 ```
 
 ZIPを展開すると、次の構成になります。
 
 ```text
-ConvertBox-Portable-1.6.0/
+ConvertBox-Portable-1.6.1/
 ├─ ConvertBox.exe
 ├─ resources/
 ├─ README.txt
@@ -153,7 +153,7 @@ GitHubへ登録する場合は、ソースコード、README、ライセンス�
 
 `portable/bin/*.exe` は第三者バイナリのため、誤ってGitへ登録しないよう除外しています。ローカルビルドでは手元のファイルを使用できますが、GitHub Actionsなど別環境でビルドする場合は、出所とライセンス要件を確認したバイナリを別途準備する必要があります。
 
-`dist/` のEXE、ZIP、MSIX、チェックサムはGitHub Releasesの配布ファイルとして扱います。配布する実行ファイルと同じリリースで、FFmpegおよび画像ライブラリの対応ソースを提供します。
+`dist/` のポータブルEXE、ZIP、チェックサムはGitHub Releasesの配布ファイルです。同じリリースで、FFmpegおよび画像ライブラリの対応ソースを提供します。未署名MSIXは Microsoft Store の提出用です。
 
 開発を再開するときは [ConvertBoxのGitHubリポジトリ](https://github.com/aki-sho/ConvertBox) の `main` をクローンしてください。
 

@@ -1,6 +1,6 @@
 {
   "name": "convertbox",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "description": "Portable file converter for video, audio, and image files with video-to-audio extraction",
   "author": "aki-sho",
@@ -32,7 +32,7 @@
   "build": {
     "appId": "com.convertbox.desktop",
     "productName": "ConvertBox",
-    "copyright": "Copyright © 2026 aki-sho",
+    "copyright": "Copyright (c) 2026 aki-sho. All rights reserved.",
     "artifactName": "ConvertBox-Portable-${version}.${ext}",
     "asar": true,
     "asarUnpack": [

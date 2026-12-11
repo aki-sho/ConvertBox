@@ -1,6 +1,6 @@
 # 画像ライブラリのソースと差し替え
 
-対象は ConvertBox 1.6.0 の Windows x64 ビルドです。`image-sources.json` に入手元、コミット、SHA-256 を記載しています。インストール済みパッケージのバージョンと整合性情報は `package-lock.json`、libvips に組み込まれた依存のバージョン一覧は `@img/sharp-win32-x64/versions.json` で確認できます。
+対象は ConvertBox 1.6.1 の Windows x64 ビルドです。`image-sources.json` に入手元、コミット、SHA-256 を記載しています。インストール済みパッケージのバージョンと整合性情報は `package-lock.json`、libvips に組み込まれた依存のバージョン一覧は `@img/sharp-win32-x64/versions.json` で確認できます。
 
 ## 検証するファイル
 
@@ -20,4 +20,4 @@ Windows x64 ポータブルZIPの展開先、または開発用の `win-unpacked
 
 ## 配布前の確認
 
-`Image-libraries-1.6.0-source.zip` には、照合済みのソースアーカイブ、MXEの依存レシピ・パッチ、librsvg の `Cargo.lock` に対応する crates のソースを収録します。使用した対応ソースとそのハッシュはアーカイブ内の一覧に記載しています。利用条件は [Third-Party Notices](../THIRD_PARTY_NOTICES.md) を参照してください。
+`Image-libraries-1.6.1-source.zip` には、照合済みのソースアーカイブ、MXEの依存レシピ・パッチ、librsvg の `Cargo.lock` に対応する crates のソースを収録します。使用した対応ソースとそのハッシュはアーカイブ内の一覧に記載しています。利用条件は [Third-Party Notices](../THIRD_PARTY_NOTICES.md) を参照してください。

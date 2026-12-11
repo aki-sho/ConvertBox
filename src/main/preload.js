@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld("convertBox", {
   getPrivacy: () => ipcRenderer.invoke("help:privacy"),
   checkRelease: () => ipcRenderer.invoke("help:check-release"),
   openRelease: () => ipcRenderer.invoke("help:open-release"),
+  openSupport: () => ipcRenderer.invoke("help:open-support"),
   sendFeedback: ({ type, category, message }) => ipcRenderer.invoke("help:send-feedback", { type, category, message }),
   selectFile: (category) => ipcRenderer.invoke("file:select", category),
   selectFiles: (category) => ipcRenderer.invoke("files:select", category),

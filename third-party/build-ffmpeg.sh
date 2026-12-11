@@ -60,7 +60,9 @@ if [ "$part" = all ] || [ "$part" = ffmpeg ]; then
     export PKG_CONFIG_PATH="$prefix/lib/pkgconfig"
     (
         cd ffmpeg
-        export revision="$(cat RELEASE)"
+        # Prefer the archive's release number even inside the application's Git checkout.
+        release="$(tr -d '\r\n' < RELEASE)"
+        printf '%s\n' "$release" > FF_VERSION
         sh ./configure --target-os=mingw32 --arch=x86_64 --enable-static \
             --disable-shared --disable-autodetect --disable-network \
             --disable-doc --disable-debug --disable-ffplay --disable-indevs \

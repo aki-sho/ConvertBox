@@ -6,6 +6,7 @@ const SOFTWARE_NAME = "ConvertBox";
 const FEEDBACK_URL = "https://v2.pretty-cute.info/feedback.php";
 const RELEASE_API = "https://api.github.com/repos/aki-sho/ConvertBox/releases/latest";
 const RELEASE_URL = "https://github.com/aki-sho/ConvertBox/releases/latest";
+const SUPPORT_URL = "https://github.com/aki-sho/ConvertBox/issues";
 const MESSAGE_LIMIT = 4000;
 const REQUEST_LIMIT = 32 * 1024;
 const CATEGORIES = {
@@ -100,4 +101,4 @@ async function readNotices() {
   return sections.join("\n\n");
 }
 
-module.exports = { getHelpInfo, sendFeedback, checkRelease, readNotices, RELEASE_URL };
+module.exports = { getHelpInfo, sendFeedback, checkRelease, readNotices, RELEASE_URL, SUPPORT_URL };

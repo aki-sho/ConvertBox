@@ -94,9 +94,13 @@ $hashes = [ordered]@{}
 $builtVersions = foreach ($name in @('ffmpeg.exe', 'ffprobe.exe')) {
     $binary = Join-Path $binaryDir $name
     if (!(Test-Path -LiteralPath $binary)) { throw "Build output missing: $binary" }
-    $versionOutput = & $binary -version
-    if ($LASTEXITCODE -or $versionOutput[0].Split(' ')[2] -ne $manifest.version) {
-        throw "Built executable has the wrong version: $binary"
+    $versionOutput = @(& $binary -version 2>&1 | ForEach-Object { "$_" })
+    $versionExitCode = $LASTEXITCODE
+    $versionLine = $versionOutput | Select-String '^(ffmpeg|ffprobe) version (\S+)' | Select-Object -First 1
+    $actualVersion = if ($versionLine) { $versionLine.Matches[0].Groups[2].Value } else { 'unavailable' }
+    if ($versionExitCode -ne 0 -or $actualVersion -ne $manifest.version) {
+        $diagnostic = ($versionOutput | Select-Object -First 2) -join ' '
+        throw "$name reported version '$actualVersion', expected '$($manifest.version)' (exit $versionExitCode). $diagnostic"
     }
     $hashes[$name] = (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash.ToLowerInvariant()
     "## $name"

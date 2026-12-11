@@ -159,6 +159,7 @@
     } else {
       const version = element("about-version");
       const notices = element("about-notices");
+      showStatus(element("support-status"), "", "");
       version.textContent = "ConvertBox";
       notices.textContent = "読み込み中…";
       const [appVersion, license] = await Promise.allSettled([api.getAppVersion(), api.getNotices()]);
@@ -179,6 +180,17 @@
       }
     } finally {
       if (view === helpView) releaseButton.disabled = false;
+    }
+  });
+  element("open-support").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await api.openSupport();
+    } catch {
+      showStatus(element("support-status"), "サポートページを開けませんでした。", "error");
+    } finally {
+      button.disabled = false;
     }
   });
   menu.querySelectorAll("[data-help]").forEach((button) => button.addEventListener("click", () => {
