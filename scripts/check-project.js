@@ -12,9 +12,11 @@ const requiredFiles = [
   "scripts/check-features.js",
   "scripts/check-feature-desktop.js",
   "src/main/main.js",
+  "src/main/help.js",
   "src/main/preload.js",
   "src/renderer/index.html",
   "src/renderer/app.js",
+  "src/renderer/help.js",
   "src/renderer/style.css",
   "src/renderer/icon.png",
   "src/shared/formats.js",
@@ -43,7 +45,7 @@ for (const file of requiredFiles) {
   }
 }
 
-if (packageJson.version !== "1.4.0") {
+if (packageJson.version !== "1.5.0") {
   throw new Error(`本番バージョンが正しくありません: ${packageJson.version}`);
 }
 

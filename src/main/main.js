@@ -2,7 +2,8 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { pathToFileURL } = require("node:url");
-const { app, BrowserWindow, dialog, ipcMain } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, shell } = require("electron");
+const { getHelpInfo, sendFeedback, checkRelease, readNotices, RELEASE_URL } = require("./help");
 const { FORMATS, CONVERSION_FORMATS, inferCategory, getExtension } = require("../shared/formats");
 const { validateConversionRequest, isTrustedSender, assertTemporaryPath, assertWorkingDirectory } = require("./security");
 const { LIMITS, assertInputFile } = require("../converter/resourceLimits");
@@ -61,6 +62,7 @@ let mainWindow;
 const authorizedInputs = new Map();
 let outputDirectory = null;
 let operationRunning = false;
+let feedbackSending = false;
 const queue = new ConversionQueue({
   execute: executeQueuedConversion,
   dispose: (result) => removeConversionResult(result.conversionId),
@@ -446,6 +448,21 @@ handle("conversion:discard", (_event, conversionId) => {
 });
 
 handle("app:get-version", () => app.getVersion());
+handle("help:info", () => getHelpInfo(app.getVersion()));
+handle("help:notices", () => readNotices());
+handle("help:check-release", () => checkRelease(app.getVersion()));
+handle("help:open-release", async () => {
+  await shell.openExternal(RELEASE_URL);
+});
+handle("help:send-feedback", async (_event, report) => {
+  if (feedbackSending) return { status: "busy" };
+  feedbackSending = true;
+  try {
+    return await sendFeedback(report, app.getVersion());
+  } finally {
+    feedbackSending = false;
+  }
+});
 
 if (!hasSingleInstanceLock) {
   app.quit();

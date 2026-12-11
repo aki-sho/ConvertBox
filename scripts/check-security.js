@@ -55,6 +55,7 @@ async function checkIpc() {
       showSaveDialog: async () => ({ canceled: false, filePath: path.join(testRoot, "saved.mp4") })
     }, ipcMain: { handle(name, handler) { handlers.set(name, handler); } } },
     "../shared/formats": require("../src/shared/formats"), "./security": require("../src/main/security"),
+    "./help": require("../src/main/help"),
     "../shared/conversionOptions": require("../src/shared/conversionOptions"),
     "./conversionQueue": require("../src/main/conversionQueue"), "./outputFiles": require("../src/main/outputFiles"),
     "../converter/resourceLimits": require("../src/converter/resourceLimits"),

@@ -36,7 +36,7 @@ jobs:
       - name: Validate security and actual conversions
         shell: pwsh
         run: |
-          foreach ($check in @('check', 'check:runtime', 'check:security', 'check:features', 'check:video', 'check:video-to-audio', 'check:audio', 'check:image', 'check:shutdown')) {
+          foreach ($check in @('check', 'check:help', 'check:runtime', 'check:security', 'check:features', 'check:video', 'check:video-to-audio', 'check:audio', 'check:image', 'check:shutdown')) {
             & npm.cmd run $check
             if ($LASTEXITCODE -ne 0) { throw "Failed: $check" }
           }

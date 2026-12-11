@@ -1,10 +1,16 @@
 # ConvertBox
 
-> 最新バージョン: 1.4.0（2026-11-28）。一括変換・品質プリセット・画像のサイズと向き・中止と再実行に対応し、アイコンを刷新しました。
+> 最新バージョン: 1.5.0（2026-12-11）。ヘルプメニューと、不具合報告・ご意見・ご要望の送信を追加しました。
 
 ConvertBox は、Windows向けのインストール不要・ポータブルEXE版ファイル変換アプリです。
 
 動画・音声・画像ファイルを別形式へ変換できます。変換処理はアプリ内に同梱したエンジンで実行し、PC本体へFFmpegなどをグローバルインストールすることを前提にしません。
+
+## Version 1.5.0
+
+- 「ヘルプ」から操作マニュアルとバージョン・ライセンス情報を確認できます。
+- 「不具合報告」または「ご意見・ご要望」で分類と詳細を入力すると、ソフトウェア名、バージョン、OSの種類・ビルド・アーキテクチャと一緒に送信します。アカウントは不要です。送信できなかった場合は入力が残ります。
+- 「アップデートの確認」で ConvertBox の最新公開版を確認できます。通知の送信とアップデートの確認にはインターネット接続が必要です。
 
 ## Version 1.4.0
 
@@ -40,11 +46,11 @@ ImageのSVG出力は、変換元画像をSVG内へ埋め込んで表示を保つ
 
 ## 使い方
 
-配布用ZIP `ConvertBox-Portable-1.4.0.zip` は [GitHub Releases](https://github.com/aki-sho/ConvertBox/releases/tag/v1.4.0) から取得できます。
+配布用ZIP `ConvertBox-Portable-1.5.0.zip` は [GitHub Releases](https://github.com/aki-sho/ConvertBox/releases/tag/v1.5.0) から取得できます。
 
 1. ZIPを展開します。
-2. 作成された `ConvertBox-Portable-1.4.0` フォルダを、書き込み可能な場所へ置きます。
-3. フォルダ内の `ConvertBox-Portable-1.4.0.exe` をダブルクリックします。
+2. 作成された `ConvertBox-Portable-1.5.0` フォルダを、書き込み可能な場所へ置きます。
+3. フォルダ内の `ConvertBox-Portable-1.5.0.exe` をダブルクリックします。
 4. Video / 動画 → 音声 / Audio / Image のカテゴリを選びます。
 5. 変換元ファイルを複数選択するか、ドロップ領域へ追加します。1つのカテゴリでまとめて処理します。
 6. 変換先形式と品質プリセットを選びます。Imageでは最大サイズ・回転・向き補正も指定できます。この時点では変換は始まりません。
@@ -108,17 +114,17 @@ npm run release:portable
 作成後の `dist/` には、単体EXE、専用フォルダ入りZIP、それぞれのSHA-256チェックサムだけが出力されます。
 
 ```text
-dist/ConvertBox-Portable-1.4.0.exe
-dist/ConvertBox-Portable-1.4.0.exe.sha256
-dist/ConvertBox-Portable-1.4.0.zip
-dist/ConvertBox-Portable-1.4.0.zip.sha256
+dist/ConvertBox-Portable-1.5.0.exe
+dist/ConvertBox-Portable-1.5.0.exe.sha256
+dist/ConvertBox-Portable-1.5.0.zip
+dist/ConvertBox-Portable-1.5.0.zip.sha256
 ```
 
 ZIPを展開すると、次の構成になります。
 
 ```text
-ConvertBox-Portable-1.4.0/
-├─ ConvertBox-Portable-1.4.0.exe
+ConvertBox-Portable-1.5.0/
+├─ ConvertBox-Portable-1.5.0.exe
 ├─ README.txt
 └─ THIRD_PARTY_NOTICES.md
 ```
@@ -221,7 +227,7 @@ npm run check:feature-desktop
 
 ## GitHub公開前チェック
 
-1. `package.json` と画面のバージョンが `1.4.0` であることを確認する。
+1. `package.json`、`package-lock.json`、画面のバージョンを確認する。
 2. 上記の確認用コマンドをすべて実行する。
 3. `npm run release:portable` でEXE、ZIP、両方のチェックサムを作成する。
 4. ZIP内のREADMEとフォルダ構成を確認する。
@@ -229,7 +235,7 @@ npm run check:feature-desktop
 6. EXE終了後に `ConvertBox`、`ffmpeg`、`ffprobe` のプロセスが残っていないことを確認する。
 7. FFmpegの対応ソースとライセンス文書をReleaseから取得できる状態にする。
 8. ConvertBox本体をオープンソースとして公開する場合は、用途に合うライセンスを追加する。
-9. GitHub Releaseへ4つの成果物を添付し、バージョンタグを `v1.4.0` にする。
+9. GitHub Releaseへ4つの成果物とFFmpegの対応ソース・ビルド情報を添付し、バージョンタグを付ける。
 
 ## 今後の候補
 

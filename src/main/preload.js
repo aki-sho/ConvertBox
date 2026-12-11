@@ -8,6 +8,11 @@ const CONVERSION_FORMATS = JSON.parse(formatArgument.slice("--convertbox-formats
 contextBridge.exposeInMainWorld("convertBox", {
   formats: CONVERSION_FORMATS,
   getAppVersion: () => ipcRenderer.invoke("app:get-version"),
+  getHelpInfo: () => ipcRenderer.invoke("help:info"),
+  getNotices: () => ipcRenderer.invoke("help:notices"),
+  checkRelease: () => ipcRenderer.invoke("help:check-release"),
+  openRelease: () => ipcRenderer.invoke("help:open-release"),
+  sendFeedback: ({ type, category, message }) => ipcRenderer.invoke("help:send-feedback", { type, category, message }),
   selectFile: (category) => ipcRenderer.invoke("file:select", category),
   selectFiles: (category) => ipcRenderer.invoke("files:select", category),
   importDroppedFiles: (files, category) => {

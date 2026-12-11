@@ -16,6 +16,16 @@
           <h1>ConvertBox</h1>
           <p class="subtitle">動画・音声・画像を、わかりやすく変換するためのデスクトップアプリ</p>
         </div>
+        <details id="help-menu" class="help-menu">
+          <summary class="secondary-button">ヘルプ</summary>
+          <div class="help-links">
+            <button type="button" data-help="manual">操作マニュアル</button>
+            <button type="button" data-help="bug">不具合報告</button>
+            <button type="button" data-help="feedback">ご意見・ご要望</button>
+            <button type="button" data-help="update">アップデートの確認</button>
+            <button type="button" data-help="about">バージョン情報</button>
+          </div>
+        </details>
       </header>
 
       <section class="converter-card" aria-labelledby="converter-title">
@@ -152,6 +162,54 @@
         すべての変換はアプリ内のエンジンで実行します。PC本体へインストールしません。
       </footer>
     </main>
+    <dialog id="feedback-dialog" class="help-dialog" aria-labelledby="feedback-title">
+      <h2 id="feedback-title"></h2>
+      <form id="feedback-form">
+        <div id="feedback-fields">
+          <dl class="feedback-context">
+            <div><dt>ソフトウェア</dt><dd id="feedback-software"></dd></div>
+            <div><dt>バージョン</dt><dd id="feedback-version"></dd></div>
+            <div><dt>利用環境</dt><dd id="feedback-environment"></dd></div>
+          </dl>
+          <label class="select-label" for="feedback-category">分類（必須）</label>
+          <select id="feedback-category" required autofocus></select>
+          <label class="select-label" for="feedback-message">詳細内容（必須）</label>
+          <textarea id="feedback-message" rows="5" required aria-describedby="feedback-hint"></textarea>
+          <p id="feedback-hint">4,000文字相当まで。個人情報やパスワードは入力しないでください。</p>
+        </div>
+        <div id="feedback-status" class="status" role="status" hidden></div>
+        <div class="help-actions">
+          <button id="feedback-cancel" class="secondary-button" type="button">キャンセル</button>
+          <button id="feedback-submit" class="convert-button" type="submit" disabled>送信</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+      <h2 id="help-title"></h2>
+      <section id="help-manual" hidden>
+        <ol>
+          <li>「動画」「動画 → 音声」「音声」「画像」から変換の種類を選びます。</li>
+          <li>ファイルを選択するかドロップします。同じカテゴリのファイルを100件まで選択できます。</li>
+          <li>変換先形式と品質を選びます。画像は最大サイズ、回転、向き補正も設定できます。</li>
+          <li>複数件の場合は「一括保存先を選択」でフォルダを指定してから、「キューへ追加して変換」を押します。1件で保存先を指定しなかった場合は、変換後に「保存」から保存先を選べます。</li>
+          <li>待機中・実行中の項目は中止できます。完了・失敗・中止した項目は、現在の設定で再実行できます。</li>
+        </ol>
+        <p>元ファイルは上書きしません。保存先に同名ファイルがあれば連番を付けます。HEIC／HEIFは画像の入力形式です。</p>
+      </section>
+      <section id="help-update" hidden>
+        <div id="update-status" class="status" role="status"></div>
+      </section>
+      <section id="help-about" hidden>
+        <p id="about-version"></p>
+        <h3>ライセンス情報</h3>
+        <pre id="about-notices" tabindex="0" aria-label="ライセンス情報"></pre>
+      </section>
+      <form class="help-actions" method="dialog">
+        <button id="open-release" class="secondary-button" type="button" hidden>GitHub の配布ページを開く</button>
+        <button class="secondary-button" autofocus>閉じる</button>
+      </form>
+    </dialog>
     <script src="app.js"></script>
+    <script src="help.js"></script>
   </body>
 </html>

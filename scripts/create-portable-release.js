@@ -88,6 +88,7 @@ async function main() {
   fs.rmSync(stagingPath, { recursive: true, force: true });
   fs.mkdirSync(packageFolderPath, { recursive: true });
   fs.copyFileSync(exePath, path.join(packageFolderPath, exeName));
+  fs.copyFileSync(path.join(projectRoot, "THIRD_PARTY_NOTICES.md"), path.join(packageFolderPath, "THIRD_PARTY_NOTICES.md"));
   fs.writeFileSync(path.join(packageFolderPath, "README.txt"), readmeText, "utf8");
 
   try {

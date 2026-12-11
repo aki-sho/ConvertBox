@@ -1,6 +1,6 @@
 {
   "name": "convertbox",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Portable file converter for video, audio, and image files with video-to-audio extraction",
   "author": "ConvertBox contributors",
@@ -9,6 +9,7 @@
   "scripts": {
     "start": "electron .",
     "check": "node scripts/check-project.js",
+    "check:help": "node --test scripts/check-help.js",
     "check:video": "node scripts/check-video-conversion.js",
     "check:video-to-audio": "node scripts/check-video-to-audio.js",
     "check:audio": "node scripts/check-audio-conversion.js",
@@ -45,6 +46,7 @@
     ],
     "files": [
       "src/**/*",
+      "THIRD_PARTY_NOTICES.md",
       "package.json",
       "node_modules/**/*"
     ],
