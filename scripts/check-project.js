@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const packageJson = require("../package.json");
+const lock = require("../package-lock.json");
 const { FORMATS, CONVERSION_FORMATS, getExtension, inferCategory } = require("../src/shared/formats");
 const { VIDEO_FORMATS, AUDIO_FORMATS, extractAudio } = require("../src/converter/converterService");
 const { IMAGE_FORMATS } = require("../src/converter/imageConverterService");
@@ -45,7 +46,7 @@ for (const file of requiredFiles) {
   }
 }
 
-if (packageJson.version !== "1.5.0") {
+if (packageJson.version !== lock.version || packageJson.version !== lock.packages[""].version) {
   throw new Error(`本番バージョンが正しくありません: ${packageJson.version}`);
 }
 
@@ -76,8 +77,7 @@ const releaseScriptSource = fs.readFileSync(
 for (const requiredText of [
   "ConvertBox ポータブル版",
   "ConvertBox-PortableDataフォルダに保存されます。",
-  "アンインストールは、このフォルダを削除するだけです。",
-  "`${zipName}.sha256`"
+  "アンインストールは、このフォルダを削除するだけです。"
 ]) {
   if (!releaseScriptSource.includes(requiredText)) {
     throw new Error(`ZIP版の生成設定が不足しています: ${requiredText}`);
@@ -87,6 +87,9 @@ for (const requiredText of [
 const preloadSource = fs.readFileSync(path.join(__dirname, "..", "src/main/preload.js"), "utf8");
 const portablePathsSource = fs.readFileSync(path.join(__dirname, "..", "src/main/portablePaths.js"), "utf8");
 const iconScriptSource = fs.readFileSync(path.join(__dirname, "..", "scripts/create-app-icon.js"), "utf8");
+const mainSource = fs.readFileSync(path.join(__dirname, "..", "src/main/main.js"), "utf8");
+
+if (mainSource.includes("CONVERTBOX_TEST_")) throw new Error("製品コードにテスト用のファイル指定が残っています");
 
 if (!preloadSource.includes('exposeInMainWorld("convertBox"')) {
   throw new Error("ConvertBoxのrenderer API名が正しくありません");
@@ -126,8 +129,7 @@ if (CONVERSION_FORMATS.image.join(",") !== IMAGE_FORMATS.join(",")) {
 
 for (const unpackedPath of [
   "src/converter/heicDecoder.js",
-  "node_modules/heic-decode/**/*",
-  "node_modules/libheif-js/**/*"
+  "third-party/heic-wasm/**/*"
 ]) {
   if (!packageJson.build.asarUnpack.includes(unpackedPath)) {
     throw new Error(`HEICデコーダーの同梱設定が不足しています: ${unpackedPath}`);

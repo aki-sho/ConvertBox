@@ -19,7 +19,8 @@
     feedback: "ご意見・ご要望",
     manual: "操作マニュアル",
     update: "アップデートの確認",
-    about: "バージョン情報"
+    about: "バージョン情報",
+    privacy: "プライバシーポリシー"
   };
   let type;
   let ready = false;
@@ -115,6 +116,7 @@
   category.addEventListener("change", updateForm);
   message.addEventListener("input", updateForm);
   cancel.addEventListener("click", () => feedbackDialog.close());
+  element("feedback-privacy").addEventListener("click", () => void showHelp("privacy"));
   feedbackDialog.addEventListener("cancel", (event) => {
     if (sending) event.preventDefault();
   });
@@ -122,14 +124,23 @@
   async function showHelp(section) {
     const view = ++helpView;
     element("help-title").textContent = titles[section];
-    for (const name of ["manual", "update", "about"]) element(`help-${name}`).hidden = name !== section;
+    for (const name of ["manual", "update", "about", "privacy"]) element(`help-${name}`).hidden = name !== section;
     releaseButton.hidden = section !== "update";
     releaseButton.disabled = false;
     helpDialog.showModal();
     if (section === "manual") return;
 
     const isCurrent = () => view === helpView && helpDialog.open;
-    if (section === "update") {
+    if (section === "privacy") {
+      const policy = element("privacy-text");
+      policy.textContent = "読み込み中…";
+      try {
+        const text = await api.getPrivacy();
+        if (isCurrent()) policy.textContent = text;
+      } catch {
+        if (isCurrent()) policy.textContent = "プライバシーポリシーを読み込めませんでした。";
+      }
+    } else if (section === "update") {
       showStatus(updateStatus, "ConvertBox の最新バージョンを確認しています…", "");
       try {
         const [version, release] = await Promise.all([api.getAppVersion(), api.checkRelease()]);

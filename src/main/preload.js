@@ -10,11 +10,15 @@ contextBridge.exposeInMainWorld("convertBox", {
   getAppVersion: () => ipcRenderer.invoke("app:get-version"),
   getHelpInfo: () => ipcRenderer.invoke("help:info"),
   getNotices: () => ipcRenderer.invoke("help:notices"),
+  getPrivacy: () => ipcRenderer.invoke("help:privacy"),
   checkRelease: () => ipcRenderer.invoke("help:check-release"),
   openRelease: () => ipcRenderer.invoke("help:open-release"),
   sendFeedback: ({ type, category, message }) => ipcRenderer.invoke("help:send-feedback", { type, category, message }),
   selectFile: (category) => ipcRenderer.invoke("file:select", category),
   selectFiles: (category) => ipcRenderer.invoke("files:select", category),
+  retainFiles: (paths) => ipcRenderer.invoke("files:retain", paths),
+  getPreferences: () => ipcRenderer.invoke("preferences:get"),
+  savePreferences: (preferences) => ipcRenderer.invoke("preferences:update", preferences),
   importDroppedFiles: (files, category) => {
     if (!Array.isArray(files) || !files.length || files.length > 100) throw new Error("1〜100件のファイルをドロップしてください");
     const paths = files.map((file) => webUtils.getPathForFile(file));

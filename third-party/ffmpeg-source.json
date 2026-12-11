@@ -1,9 +1,11 @@
 {
-  "version": "9.0.2",
-  "upstreamCommit": "946fcce07b",
-  "sourceArchive": "https://github.com/FFmpeg/FFmpeg/archive/946fcce07b.zip",
-  "sourceArchiveSha256": "8cffa6ccf78df6d39d57bd61baaf19e8bf0a7d590eef0d838de69932e8de3572",
-  "sourceAndBuildInfo": "https://github.com/aki-sho/ConvertBox/releases/download/v1.3.2/FFmpeg-9.0.2-source-and-build-info.zip",
-  "bundleSha256": "2b64451e4ebe718f4978925815d4c2cfc22f366008f958c6c1f47a05fcd5d3e1",
-  "binaryProvider": "https://github.com/GyanD/codexffmpeg/releases/tag/9.0.2"
+  "version": "9.1-convertbox.1",
+  "upstreamCommit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+  "sourceArchive": "https://github.com/FFmpeg/FFmpeg/archive/74e4393595.zip",
+  "sourceArchiveSha256": "1807439a700359ba3244b4e44e5016c346bfae55a714f0e6ba065b1b98690b7a",
+  "correspondingSourceArchive": "FFmpeg-9.1-convertbox.1-corresponding-source.zip",
+  "inputManifest": "third-party/ffmpeg-build-inputs.json",
+  "buildInfo": "third-party/ffmpeg-build-info.txt",
+  "recipe": "third-party/build-ffmpeg.sh",
+  "windowsBuild": "scripts/build-ffmpeg.ps1"
 }

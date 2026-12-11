@@ -94,8 +94,10 @@ async function checkRelease(version, fetchRequest = fetch) {
   }
 }
 
-function readNotices() {
-  return fs.readFile(path.join(__dirname, "../../THIRD_PARTY_NOTICES.md"), "utf8");
+async function readNotices() {
+  const files = ["EULA.txt", "THIRD_PARTY_NOTICES.md", "third-party/heic-decode-ISC.txt"];
+  const sections = await Promise.all(files.map((file) => fs.readFile(path.join(__dirname, "../..", file), "utf8")));
+  return sections.join("\n\n");
 }
 
 module.exports = { getHelpInfo, sendFeedback, checkRelease, readNotices, RELEASE_URL };

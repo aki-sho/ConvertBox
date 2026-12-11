@@ -35,7 +35,6 @@ function decodeHeic(filePath, metadataOnly = false) {
 }
 
 async function runDecoder() {
-  const decode = require("heic-decode");
   // Read only the size checked at open time, even if the file grows afterwards.
   const file = await fs.open(workerData.filePath, "r");
   let buffer;
@@ -50,11 +49,31 @@ async function runDecoder() {
       offset += bytesRead;
     }
   } finally { await file.close(); }
-  const images = await decode.all({ buffer });
+  // HEIF brands previously handled by the heic-decode wrapper.
+  const brand = buffer.toString("latin1", 8, 12).replace("\0", " ").trim();
+  if (!["mif1", "msf1", "heic", "heix", "hevc", "hevx"].includes(brand)) {
+    throw new TypeError("input buffer is not a HEIC image");
+  }
+  const makeHeif = require("../../third-party/heic-wasm/libheif.js");
+  const wasmBinary = await fs.readFile(require.resolve("../../third-party/heic-wasm/libheif.wasm"));
+  const libheif = makeHeif({ wasmBinary });
+  const decoder = new libheif.HeifDecoder();
+  let images = [];
   try {
-    assertImageDimensions(images[0]?.width, images[0]?.height, images.length);
+    images = decoder.decode(buffer);
+    const image = images[0];
+    if (!image) throw new Error("HEIF image not found");
+    const width = image.get_width();
+    const height = image.get_height();
+    assertImageDimensions(width, height, images.length);
     // Like other still-image conversions, use the first image in the container.
-    const { width, height, data } = await images[0].decode();
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    const { data } = await new Promise((resolve, reject) => {
+      image.display({ data: rgba, width, height }, (result) => {
+        if (result) resolve(result);
+        else reject(new Error("HEIF processing error"));
+      });
+    });
     let hasAlpha = false;
     for (let offset = 3; offset < data.length; offset += 4) {
       if (data[offset] !== 255) {
@@ -69,7 +88,8 @@ async function runDecoder() {
       parentPort.postMessage({ ...result, data }, [data.buffer]);
     }
   } finally {
-    images.dispose();
+    for (const image of images) image.free();
+    if (decoder.decoder) libheif.heif_context_free(decoder.decoder);
   }
 }
 

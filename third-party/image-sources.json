@@ -1,0 +1,68 @@
+{
+  "packages": [
+    {
+      "name": "libheif",
+      "version": "1.23.7",
+      "sourceCommit": "12a259a5882dd99d45ec5fc77e296a3b620d1e2e",
+      "sourceArchive": "https://codeload.github.com/strukturag/libheif/zip/12a259a5882dd99d45ec5fc77e296a3b620d1e2e",
+      "sha256": "cb70fcb551072507f547634b8b9828d52d25ce469b41ecbcf366236fd0a51bfb"
+    },
+    {
+      "name": "libde265 used in libheif WebAssembly",
+      "version": "1.1.3",
+      "sourceArchive": "https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz",
+      "sha256": "554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905"
+    },
+    {
+      "name": "sharp and @img/sharp-win32-x64 packaging",
+      "version": "0.35.6",
+      "sourceCommit": "7fc8ce09e7ec0f57555ab6dec4f47a0a85a4dea7",
+      "sourceArchive": "https://codeload.github.com/lovell/sharp/zip/7fc8ce09e7ec0f57555ab6dec4f47a0a85a4dea7",
+      "sha256": "1f999bb909a4486e30519f132e0c71f3172f277822ece971feccf36ee2f62086"
+    },
+    {
+      "name": "sharp-libvips",
+      "version": "8.18.8",
+      "sourceCommit": "fd494c94fc9a8739297999b8968a72911d0fc3d5",
+      "sourceArchive": "https://codeload.github.com/lovell/sharp-libvips/zip/fd494c94fc9a8739297999b8968a72911d0fc3d5",
+      "sha256": "4e5e0060ed841b7811ce3ca87fc473998c0a67b5923ffe198d80d95f357ee16c"
+    },
+    {
+      "name": "build-win64-mxe",
+      "version": "8.18.8",
+      "sourceCommit": "0b873b8e526fafc41840a4007c123213febf04ea",
+      "sourceArchive": "https://codeload.github.com/libvips/build-win64-mxe/zip/0b873b8e526fafc41840a4007c123213febf04ea",
+      "sha256": "8e42057c963ad448610e2dfcff1bd0aef04c7285a58257662158454765046f96"
+    },
+    {
+      "name": "MXE dependency recipes and patches",
+      "branch": "llvm-mingw-20261105",
+      "sourceCommit": "ed10e008aa5926ab4aa9fb1226aee9e889f1aa1f",
+      "sourceArchive": "https://codeload.github.com/kleisauke/mxe/zip/ed10e008aa5926ab4aa9fb1226aee9e889f1aa1f",
+      "sha256": "39a4af5fd2bddb7a3b2c367e6bf72532593a502b4c6d87ca9e28685d6a69bb88"
+    },
+    {
+      "name": "libvips",
+      "version": "8.18.8",
+      "sourceCommit": "e6a50357a4267357b948f8fd48bc6ec19a29ef0f",
+      "sourceArchive": "https://codeload.github.com/libvips/libvips/zip/e6a50357a4267357b948f8fd48bc6ec19a29ef0f",
+      "sha256": "ce905a8b51c3a0e721188484e3cc62c4094f291377bd725aa1021d97bdfb524d"
+    }
+  ],
+  "verifiedArtifacts": {
+    "libvips": {
+      "officialArchive": "https://github.com/libvips/build-win64-mxe/releases/download/v8.18.8/vips-dev-x64-web-8.18.8-static.zip",
+      "archiveSha256": "0fd88ca4390d57819af15600951f974034695ec05892bf1da1bffbefbfd02035",
+      "libvipsDllSha256": "7179d5a0821f8633a47c1077b1a4609c0e6607d3bd98621b386c9742560a882c",
+      "sharpVipsCppDllSha256": "cee26e8889f15c8ec75f5ada6d776de01e08fe1c534104a281d8d773b7aaeea5"
+    },
+    "libheifWasm": {
+      "buildScript": "third-party/build-heic-wasm.py",
+      "emscriptenVersion": "3.1.61",
+      "windowsSdkArchive": "https://storage.googleapis.com/webassembly/emscripten-releases-builds/win/28e4a74b579b4157bda5fc34f23c7d3905a8bd6c/wasm-binaries.zip",
+      "windowsSdkSha256": "bbafba849ff072a61dd34a8ffc0c85eed20a417854a3ca751b092e3565a92581",
+      "javascriptSha256": "37198c1b71dc2134522cc7b3d2702a99cbd5e05648c11467b10113ff5d653e38",
+      "wasmSha256": "c2db515bd9b94178fe7c3ceb08feb0c3d3733b39e24f904b5485070eb6d1e612"
+    }
+  }
+}

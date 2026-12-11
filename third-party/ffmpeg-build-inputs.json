@@ -1,0 +1,53 @@
+{
+  "version": "9.1-convertbox.1",
+  "target": "x86_64-w64-mingw32",
+  "inputs": [
+    {
+      "directory": "ffmpeg",
+      "file": "FFmpeg-74e4393595-source.zip",
+      "url": "https://github.com/FFmpeg/FFmpeg/archive/74e4393595.zip",
+      "sha256": "1807439a700359ba3244b4e44e5016c346bfae55a714f0e6ba065b1b98690b7a",
+      "license": "GPL-3.0-or-later (this build)"
+    },
+    {
+      "directory": "x264",
+      "file": "x264-31e19f92.tar.gz",
+      "url": "https://codeload.github.com/mirror/x264/tar.gz/31e19f92f00c7003fa115047ce50978bc98c3a0d",
+      "sha256": "d053c9d86988d6bc78237ca5205865c5ddf99c98ef4cd9927eec8f6d388f6dd9",
+      "license": "GPL-2.0-or-later"
+    },
+    {
+      "directory": "vpx",
+      "file": "libvpx-1.17.0.tar.gz",
+      "url": "https://codeload.github.com/webmproject/libvpx/tar.gz/6df3ec34557879fff673706f4a1d9fbd0f3a6f0e",
+      "sha256": "073bd6202e4c55c8cb759abbb123aecd4cc8d99f52ba27af790178cfb1108423",
+      "license": "BSD-3-Clause and WebM patent grant"
+    },
+    {
+      "directory": "opus",
+      "file": "opus-1.6.1.tar.gz",
+      "url": "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
+      "sha256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+      "license": "BSD-3-Clause and Opus patent terms"
+    },
+    {
+      "directory": "lame",
+      "file": "lame-3.100.tar.gz",
+      "url": "https://deb.debian.org/debian/pool/main/l/lame/lame_3.100.orig.tar.gz",
+      "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e",
+      "license": "LGPL-2.0-or-later"
+    }
+  ],
+  "tools": [
+    {
+      "file": "w64devkit-x64-2.12.0.7z.exe",
+      "url": "https://github.com/skeeto/w64devkit/releases/download/v2.12.0/w64devkit-x64-2.12.0.7z.exe",
+      "sha256": "1d4842404cc394b15e49978707e8995c8ba29da366bcd2c34561381ddd556d5e"
+    },
+    {
+      "file": "nasm-3.02-win64.zip",
+      "url": "https://www.nasm.us/pub/nasm/releasebuilds/3.02/win64/nasm-3.02-win64.zip",
+      "sha256": "161d0bfaff53c2f9e9f3e69fd0672323ebabafd1268976a5cec11be92a19aee7"
+    }
+  ]
+}

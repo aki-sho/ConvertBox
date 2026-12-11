@@ -5,7 +5,8 @@ const { spawn, execFileSync } = require("node:child_process");
 const net = require("node:net");
 
 const root = path.resolve(__dirname, "..");
-const exe = path.resolve(process.argv[2] || path.join(root, "dist", `ConvertBox-Portable-${require("../package.json").version}.exe`));
+const { version } = require("../package.json");
+const exe = path.resolve(process.argv[2] || path.join(root, "dist", version, `ConvertBox-Portable-${version}.exe`));
 const temporaryRoot = path.join(root, ".tmp");
 fs.mkdirSync(temporaryRoot, { recursive: true });
 const testRoot = fs.mkdtempSync(path.join(temporaryRoot, "portable-shutdown-"));
@@ -36,8 +37,7 @@ async function check(mode, input) {
   fs.copyFileSync(exe, copiedExe);
   const port = await freePort();
   const launcher = spawn(copiedExe, [`--remote-debugging-port=${port}`], {
-    windowsHide: true, stdio: ["ignore", "ignore", "pipe"],
-    env: { ...process.env, CONVERTBOX_TEST_INPUT: input }
+    windowsHide: true, stdio: ["ignore", "ignore", "pipe"]
   });
   let closed = false;
   let startupErrors = "";
@@ -60,7 +60,7 @@ async function check(mode, input) {
       socket.addEventListener("error", reject, { once: true });
     });
     let id = 0;
-    const evaluate = (expression) => new Promise((resolve, reject) => {
+    const call = (method, params = {}) => new Promise((resolve, reject) => {
       const requestId = ++id;
       const timer = setTimeout(() => { socket.removeEventListener("message", receive); reject(new Error("CDP timeout")); }, 5000);
       function receive(event) {
@@ -69,14 +69,23 @@ async function check(mode, input) {
         clearTimeout(timer);
         socket.removeEventListener("message", receive);
         if (data.error || data.result?.exceptionDetails) reject(new Error(JSON.stringify(data)));
-        else resolve(data.result.result.value);
+        else resolve(data.result);
       }
       socket.addEventListener("message", receive);
-      socket.send(JSON.stringify({ id: requestId, method: "Runtime.evaluate", params: { expression, returnByValue: true, awaitPromise: true } }));
+      socket.send(JSON.stringify({ id: requestId, method, params }));
     });
-    assert.equal(await evaluate("window.convertBox.getAppVersion()"), require("../package.json").version);
+    const evaluate = async (expression) => (await call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
+    assert.equal(await evaluate("window.convertBox.getAppVersion()"), version);
+    await waitUntil(() => evaluate("!document.querySelector('.converter-card').inert"), "preferences loaded");
+    if (mode === "converting" || mode === "image") {
+      if (mode === "image") await evaluate("document.querySelector('[data-category=image]').click()");
+      await evaluate("const source = document.createElement('input'); source.type='file'; source.id='test-source'; source.hidden=true; document.body.append(source)");
+      const { root } = await call("DOM.getDocument");
+      const { nodeId } = await call("DOM.querySelector", { nodeId: root.nodeId, selector: "#test-source" });
+      await call("DOM.setFileInputFiles", { nodeId, files: [input] });
+      await evaluate("const transfer = new DataTransfer(); transfer.items.add(source.files[0]); document.querySelector('#drop-zone').dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true }))");
+    }
     if (mode === "converting") {
-      await evaluate("document.querySelector('#select-file-button').click()");
       await waitUntil(() => evaluate("!document.querySelector('#video-analysis').hidden"), "input analysis");
       await evaluate("document.querySelector('#target-format').value = 'WebM'; document.querySelector('#convert-button').click()");
       await waitUntil(() => evaluate("Boolean(document.querySelector('#conversion-queue [data-state=running]'))"), "conversion start");
@@ -84,8 +93,6 @@ async function check(mode, input) {
       assert.equal(await evaluate("Boolean(document.querySelector('#conversion-queue [data-state=running]'))"), true, "must close during conversion");
     }
     if (mode === "image") {
-      await evaluate("document.querySelector('[data-category=image]').click()");
-      await evaluate("document.querySelector('#select-file-button').click()");
       await waitUntil(() => evaluate("!document.querySelector('#image-analysis').hidden"), "HEIC analysis");
       await evaluate("document.querySelector('#target-format').value = 'PNG'; document.querySelector('#convert-button').click()");
       await waitUntil(() => evaluate("Boolean(document.querySelector('#conversion-queue [data-state=running]'))"), "image conversion start");

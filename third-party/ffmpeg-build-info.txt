@@ -1,0 +1,35 @@
+FFmpeg 9.1-custom Windows x64 build
+Source commit: 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+Inputs and licenses: third-party/ffmpeg-build-inputs.json
+Recipe: third-party/build-ffmpeg.sh
+Toolchain: w64devkit 2.12.0 (GCC 16.2.0, GNU Make 4.4.1), NASM 3.02
+Linked codecs: x264 31e19f92, libvpx 1.17.0, Opus 1.6.1, LAME 3.100
+PE imports: bcrypt.dll, KERNEL32.dll, msvcrt.dll, SHELL32.dll
+
+## ffmpeg.exe
+SHA-256: 2970e2e54acb64e27ea1519d3ecf7666ade17ce7b0436f64fea8e2807a0e2e2a
+ffmpeg version 9.1-convertbox.1 Copyright (c) 2000-2026 the FFmpeg developers
+built with gcc 16.2.0 (GCC)
+configuration: --target-os=mingw32 --arch=x86_64 --enable-static --disable-shared --disable-autodetect --disable-network --disable-doc --disable-debug --disable-ffplay --disable-indevs --enable-indev=lavfi --disable-outdevs --disable-hwaccels --disable-encoders --enable-encoder='aac,libmp3lame,libopus,libvpx_vp9,libx264,mov_text,mpeg4,pcm_s16le,rawvideo' --enable-gpl --enable-version3 --enable-libx264 --enable-libvpx --enable-libopus --enable-libmp3lame --pkg-config-flags=--static --extra-cflags=-I../prefix/include --extra-ldflags=-L../prefix/lib --extra-version=convertbox.1
+libavutil      61. 19.100 / 61. 19.100
+libavcodec     63. 24.100 / 63. 24.100
+libavformat    63. 16.100 / 63. 16.100
+libavdevice    63.  5.100 / 63.  5.100
+libavfilter    12.  8.100 / 12.  8.100
+libswscale     10.  5.100 / 10.  5.100
+libswresample   7.  6.100 /  7.  6.100
+
+Exiting with exit code 0
+
+## ffprobe.exe
+SHA-256: 3bf793c258acce3460504143b26e88f2ab8db8d254fdcbfdd57108f52efa2853
+ffprobe version 9.1-convertbox.1 Copyright (c) 2007-2026 the FFmpeg developers
+built with gcc 16.2.0 (GCC)
+configuration: --target-os=mingw32 --arch=x86_64 --enable-static --disable-shared --disable-autodetect --disable-network --disable-doc --disable-debug --disable-ffplay --disable-indevs --enable-indev=lavfi --disable-outdevs --disable-hwaccels --disable-encoders --enable-encoder='aac,libmp3lame,libopus,libvpx_vp9,libx264,mov_text,mpeg4,pcm_s16le,rawvideo' --enable-gpl --enable-version3 --enable-libx264 --enable-libvpx --enable-libopus --enable-libmp3lame --pkg-config-flags=--static --extra-cflags=-I../prefix/include --extra-ldflags=-L../prefix/lib --extra-version=convertbox.1
+libavutil      61. 19.100 / 61. 19.100
+libavcodec     63. 24.100 / 63. 24.100
+libavformat    63. 16.100 / 63. 16.100
+libavdevice    63.  5.100 / 63.  5.100
+libavfilter    12.  8.100 / 12.  8.100
+libswscale     10.  5.100 / 10.  5.100
+libswresample   7.  6.100 /  7.  6.100

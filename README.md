@@ -1,6 +1,6 @@
 # ConvertBox
 
-> 最新バージョン: 1.5.0（2026-12-11）。ヘルプメニューと、不具合報告・ご意見・ご要望の送信を追加しました。
+> v1.6.0。設定の復元、既存ファイルの上書き防止、Windows向けランタイムとHEICデコーダーの更新を含みます。
 
 ConvertBox は、Windows向けのインストール不要・ポータブルEXE版ファイル変換アプリです。
 
@@ -21,49 +21,55 @@ ConvertBox は、Windows向けのインストール不要・ポータブルEXE�
 - 実行中・待機中の項目を個別またはまとめて中止。完了・失敗・中止した項目は、そのカテゴリで設定を変更して再実行できます。
 - 設定はキューへ追加した時点で保持します。処理中に画面の設定を変えても、登録済みの項目は変わりません。
 
-ファイル削除・IPC・画面の隔離・異常ファイル対策は維持しています。FFmpeg / ffprobeはSHA-256を検証した9.0.2です。
+配布版に同梱するFFmpeg／ffprobe 9.1のSHA-256を検証しています。
 
 HEIC / HEIF画像を読み込み、JPGやPNGなどへ変換できます。追加コーデックのインストールは不要で、オフラインで利用できます。
 
-- Video: MP4 / MOV / WebM / AVI
+- 動画（MP4 / MOV / WebM / AVI）
 - 動画 → 音声: MP4 / MOV / WebM / AVI から MP3 / WAV / M4A / AAC / WebM
-- Audio: MP3 / WAV / M4A / AAC / WebM
-- Image入力: JPG / PNG / JPEG / GIF / WebP / SVG / HEIC / HEIF
-- Image出力: JPG / PNG / JPEG / GIF / WebP / SVG
+- 音声（MP3 / WAV / M4A / AAC / WebM）
+- 画像入力（JPG / PNG / JPEG / GIF / WebP / SVG / HEIC / HEIF）
+- 画像出力（JPG / PNG / JPEG / GIF / WebP / SVG）
 
-HEIC / HEIFはImageカテゴリでファイルを選択して変換できます。複数の画像を含むHEIC / HEIFは先頭の1枚を変換します。
+HEIC / HEIFは「画像」で選択して変換できます。複数の画像を含むHEIC / HEIFは先頭の1枚を変換します。
 
-音声のWebMファイルを変換する場合は、Audioカテゴリを選んでからファイルを開いてください。WebMへの音声出力はOpus（高音質192／標準128／容量優先64 kbps、48 kHz）で、映像を含みません。動画のWebMはVideoまたは動画 → 音声で扱えます。
+音声のWebMファイルを変換する場合は、「音声」を選んでからファイルを開いてください。WebMへの音声出力はOpus（高音質192／標準128／容量優先64 kbps、48 kHz）で、映像を含みません。動画のWebMは「動画」または「動画から音声」で扱えます。
 
-ImageのSVG出力は、変換元画像をSVG内へ埋め込んで表示を保つ方式です。写真やラスター画像の輪郭を自動的にベクターデータへ変換する機能ではありません。
+画像のSVG出力は、変換元画像をSVG内へ埋め込んで表示を保つ方式です。写真やラスター画像の輪郭を自動的にベクターデータへ変換する機能ではありません。
 
 ## 動作環境
 
 - Windows 10 / 11（64ビット）
 - インストール不要
-- オフライン動作
+- 変換はオフラインで利用可能。報告とアップデート確認には通信が必要
 - 変換元と保存先を扱える十分な空き容量
 
 ## 使い方
 
-配布用ZIP `ConvertBox-Portable-1.5.0.zip` は [GitHub Releases](https://github.com/aki-sho/ConvertBox/releases/tag/v1.5.0) から取得できます。
+公開済みの配布版は [GitHub Releases](https://github.com/aki-sho/ConvertBox/releases) で確認できます。
 
 1. ZIPを展開します。
-2. 作成された `ConvertBox-Portable-1.5.0` フォルダを、書き込み可能な場所へ置きます。
-3. フォルダ内の `ConvertBox-Portable-1.5.0.exe` をダブルクリックします。
-4. Video / 動画 → 音声 / Audio / Image のカテゴリを選びます。
+2. 展開したフォルダを、書き込み可能な場所へ置きます。
+3. フォルダ内の `ConvertBox.exe` をダブルクリックします。v1.5.0のZIPでは `ConvertBox-Portable-1.5.0.exe` を起動します。
+4. 動画、動画から音声、音声、画像のカテゴリを選びます。
 5. 変換元ファイルを複数選択するか、ドロップ領域へ追加します。1つのカテゴリでまとめて処理します。
-6. 変換先形式と品質プリセットを選びます。Imageでは最大サイズ・回転・向き補正も指定できます。この時点では変換は始まりません。
+6. 変換先形式と品質プリセットを選びます。画像では最大サイズ・回転・向き補正も指定できます。この時点では変換は始まりません。
 7. 複数件では `一括保存先を選択` で保存フォルダを指定します。
 8. `キューへ追加して変換` を押します。項目ごとの状態と進捗を確認でき、失敗した項目があっても次の項目へ進みます。
 9. 保存先を指定した場合は自動保存します。1件だけで保存先未指定の場合は、完了後の `保存` または `ダウンロード` から保存先を選びます。
 10. 必要に応じて項目の `中止` または `現在の設定で再実行` を使います。全体の中止では、実行中と待機中の項目をまとめて止めます。
 
-一括保存先の同名ファイルと元ファイルは上書きしません。`name_converted (1).ext` のように連番を付けます。保存済み・失敗・中止の項目をクリアするとキューに空きができます。未保存の結果はクリアされません。
+一括保存では同名ファイルに連番を付けます。個別保存で既存ファイルを選ぶと別名での保存を求めます。保存済み・失敗・中止の項目をクリアするとキューに空きができます。未保存の結果はクリアされません。
 
 単体EXE版を利用する場合は、利用者自身で書き込み可能な専用フォルダを作成し、その中へEXEを置いてください。
 
 Windowsの警告が表示される場合があります。現在の配布EXEにはコード署名証明書による署名を行っていません。配布元とSHA-256チェックサムを確認してから実行してください。
+
+## 設定・お問い合わせ
+
+変換カテゴリ、カテゴリごとの変換先形式、品質、画像のサイズ・向き、一括保存先は再起動後に復元します。変換キューと選択中の元ファイルはセッション内で管理します。
+
+[プライバシーポリシー](PRIVACY.md)と[利用許諾契約](EULA.txt)を同梱しています。公開の問い合わせ先は [ConvertBox Issues](https://github.com/aki-sho/ConvertBox/issues) です。個人情報を含む内容は公開Issuesに記載しないでください。
 
 ## ポータブル方針
 
@@ -98,33 +104,35 @@ EXEと同じ場所へデータを書き込むため、`Program Files` など一�
 開発時のみNode.jsとnpmを使用します。ユーザー配布用EXEの実行には不要です。
 
 GitHubから取り直した場合は、[同梱バイナリの準備](portable/bin/README.md)に従って `ffmpeg.exe` と `ffprobe.exe` を配置してください。
+`build-ffmpeg.ps1 -Install` は入力ソースを検証してビルドし、配置した実行ファイルのSHA-256を記録します。ビルド環境に応じてSHA-256が変わるため、配布するバイナリはそのビルドの記録と照合します。
 
 ```powershell
-npm install
+npm ci
 npm start
 ```
 
 ## 正式版ポータブル成果物の作成
 
 ```powershell
-npm install
+npm ci
 npm run release:portable
 ```
 
-作成後の `dist/` には、単体EXE、専用フォルダ入りZIP、それぞれのSHA-256チェックサムだけが出力されます。
+成果物は `dist/<バージョン>/` に作成します。単体EXEは展開不要で配布でき、ZIPは展開済みアプリを収録するので、展開後に `ConvertBox.exe` から起動できます。各配布ファイルのSHA-256を生成します。
 
 ```text
-dist/ConvertBox-Portable-1.5.0.exe
-dist/ConvertBox-Portable-1.5.0.exe.sha256
-dist/ConvertBox-Portable-1.5.0.zip
-dist/ConvertBox-Portable-1.5.0.zip.sha256
+dist/1.6.0/ConvertBox-Portable-1.6.0.exe
+dist/1.6.0/ConvertBox-Portable-1.6.0.exe.sha256
+dist/1.6.0/ConvertBox-Portable-1.6.0.zip
+dist/1.6.0/ConvertBox-Portable-1.6.0.zip.sha256
 ```
 
 ZIPを展開すると、次の構成になります。
 
 ```text
-ConvertBox-Portable-1.5.0/
-├─ ConvertBox-Portable-1.5.0.exe
+ConvertBox-Portable-1.6.0/
+├─ ConvertBox.exe
+├─ resources/
 ├─ README.txt
 └─ THIRD_PARTY_NOTICES.md
 ```
@@ -145,7 +153,7 @@ GitHubへ登録する場合は、ソースコード、README、ライセンス�
 
 `portable/bin/*.exe` は第三者バイナリのため、誤ってGitへ登録しないよう除外しています。ローカルビルドでは手元のファイルを使用できますが、GitHub Actionsなど別環境でビルドする場合は、出所とライセンス要件を確認したバイナリを別途準備する必要があります。
 
-`dist/` のEXE、ZIP、チェックサムは通常コミットへ含めません。GitHub Releasesの成果物として添付する想定ですが、現在のEXEとZIPにはGPL有効のFFmpegが含まれています。対応する正確なソースコードとビルド情報を同時に提供できる状態になるまで、公開Releaseへ添付しないでください。
+`dist/` のEXE、ZIP、MSIX、チェックサムはGitHub Releasesの配布ファイルとして扱います。配布する実行ファイルと同じリリースで、FFmpegおよび画像ライブラリの対応ソースを提供します。
 
 開発を再開するときは [ConvertBoxのGitHubリポジトリ](https://github.com/aki-sho/ConvertBox) の `main` をクローンしてください。
 
@@ -188,9 +196,9 @@ ConvertBox/
 
 `portable/bin/` には動画・音声解析と変換に使う `ffmpeg.exe` と `ffprobe.exe` を配置しています。PC本体へのインストールや環境変数の変更は行いません。
 
-画像変換には `sharp` を使用し、HEIC / HEIFの読み込みには `heic-decode` と `libheif-js` のWebAssemblyデコーダーを同梱します。これらもプロジェクト内の依存関係として扱い、PC本体へグローバルインストールしません。
+画像変換には `sharp` を使用し、HEIC / HEIFの読み込みには libheif と libde265 を組み込んだWebAssemblyデコーダーを同梱します。
 
-公開配布前に、必ず [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を確認してください。同梱中のFFmpegはGPL有効ビルドであり、対応する正確なソースコードとビルド情報を用意しないまま、FFmpegバイナリまたはそれを含むポータブルEXEを公開しないでください。
+FFmpegのビルド条件と配布時に付けるライセンス・対応ソースは [第三者ライセンス資料](THIRD_PARTY_NOTICES.md) に記載しています。画像ライブラリの差し替え手順は [画像ライブラリのソースと差し替え](third-party/image-relinking.md) を参照してください。
 
 ## 安全のための処理上限
 
@@ -231,11 +239,10 @@ npm run check:feature-desktop
 2. 上記の確認用コマンドをすべて実行する。
 3. `npm run release:portable` でEXE、ZIP、両方のチェックサムを作成する。
 4. ZIP内のREADMEとフォルダ構成を確認する。
-5. EXEを起動し、Video / 動画 → 音声 / Audio / Image の選択、変換、保存、終了を確認する。
+5. EXEを起動し、動画、動画から音声、音声、画像の選択、変換、保存、終了を確認する。
 6. EXE終了後に `ConvertBox`、`ffmpeg`、`ffprobe` のプロセスが残っていないことを確認する。
-7. FFmpegの対応ソースとライセンス文書をReleaseから取得できる状態にする。
-8. ConvertBox本体をオープンソースとして公開する場合は、用途に合うライセンスを追加する。
-9. GitHub Releaseへ4つの成果物とFFmpegの対応ソース・ビルド情報を添付し、バージョンタグを付ける。
+7. 配布予定のファイルに同梱したFFmpegと画像ライブラリを対応ソース一覧・ハッシュと照合する。
+8. 配布物、SHA-256、対応ソースを同じリリースで提供し、利用許諾と第三者ライセンスが配布物に含まれることを確認する。
 
 ## 今後の候補
 
@@ -244,3 +251,12 @@ npm run check:feature-desktop
 - 保存したプリセットの再利用
 - 変換履歴
 - コード署名
+## Microsoft Store用MSIXの検証
+
+Windows SDK の MakeAppx を使用します。
+
+```powershell
+npm.cmd run package:msix -- --preview
+```
+
+検証版は仮のパッケージ識別子を持つ未署名MSIXです。正式版では、Partner Centerから取得した値を `CONVERTBOX_STORE_NAME`、`CONVERTBOX_STORE_PUBLISHER`、`CONVERTBOX_STORE_PUBLISHER_DISPLAY_NAME` に設定し、`--preview` を省いてビルドします。Store版の設定・一時ファイルはユーザー領域に保存します。

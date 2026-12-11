@@ -16,14 +16,9 @@ ConvertBox-PortableData/
 # Local credentials, environments and generated output
 /.agents/
 /.codex/
-/node_modules/
-/dist/
 /dist-web/
 /dist-unsigned/
 /dist-portable/
-/build/
-/.cache/
-/.tmp/
 /.release-test/
 /.release-stage/
 /.release-staging/

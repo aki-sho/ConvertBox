@@ -9,7 +9,8 @@ const { validateConversionRequest, isTrustedSender, assertTemporaryPath, assertW
 const { LIMITS, assertInputFile } = require("../converter/resourceLimits");
 const { installShutdown } = require("./shutdown");
 const { ConversionQueue } = require("./conversionQueue");
-const { saveUniqueOutput } = require("./outputFiles");
+const { saveNewOutput, saveUniqueOutput } = require("./outputFiles");
+const { normalizePreferences, readPreferences, writePreferences } = require("./preferences");
 const { normalizeOptions } = require("../shared/conversionOptions");
 const {
   analyzeVideo,
@@ -60,7 +61,9 @@ const rendererPath = path.join(__dirname, "../renderer/index.html");
 const rendererUrl = pathToFileURL(rendererPath).href;
 let mainWindow;
 const authorizedInputs = new Map();
-let outputDirectory = null;
+const preferencesPath = path.join(portablePaths.settings, "preferences.json");
+let preferences = readPreferences(preferencesPath);
+let { outputDirectory } = preferences;
 let operationRunning = false;
 let feedbackSending = false;
 const queue = new ConversionQueue({
@@ -129,8 +132,8 @@ function createWindow() {
   const window = new BrowserWindow({
     width: 1040,
     height: 840,
-    minWidth: 760,
-    minHeight: 620,
+    minWidth: 520,
+    minHeight: 480,
     title: "ConvertBox",
     icon: path.join(__dirname, "../renderer/icon.png"),
     backgroundColor: "#f4f7fb",
@@ -161,29 +164,18 @@ handle("file:select", async (_event, category) => {
     audio: { name: "音声ファイル", extensions: ["mp3", "wav", "m4a", "aac", "webm"] },
     image: { name: "画像ファイル", extensions: FORMATS.image.map((format) => format.toLowerCase()) }
   };
-  const testInputPath = process.env.CONVERTBOX_TEST_INPUT;
-  const result = testInputPath
-    ? { canceled: false, filePaths: [testInputPath] }
-    : await dialog.showOpenDialog({
+  const result = await dialog.showOpenDialog({
     title: "変換するファイルを選択",
     properties: ["openFile"],
     filters: [categoryFilters[category] || categoryFilters.video, { name: "すべてのファイル", extensions: ["*"] }]
-    });
+  });
 
   if (result.canceled || result.filePaths.length === 0) {
     return null;
   }
 
-  const filePath = path.resolve(result.filePaths[0]);
-  const extension = getExtension(filePath);
-  const file = {
-    fileName: path.basename(filePath),
-    filePath,
-    extension: extension || "不明",
-    category: inferCategory(extension, category === "videoToAudio" ? "video" : category)
-  };
-  authorizedInputs.set(filePath, file);
-  return file;
+  authorizedInputs.clear();
+  return authorizeFiles(result.filePaths, category).files[0] ?? null;
 });
 
 function authorizeFiles(paths, category) {
@@ -203,18 +195,16 @@ function authorizeFiles(paths, category) {
       files.push(file);
     } catch (error) { rejected.push({ fileName: typeof input === "string" ? path.basename(input) : "不明", message: error.message }); }
   }
-  if (authorizedInputs.size + files.length > 1000) throw new Error("選択ファイル数の上限に達しました。アプリを再起動してください");
+  const added = files.filter((file) => !authorizedInputs.has(file.filePath)).length;
+  if (authorizedInputs.size + added > 200) throw new Error("選択をクリアし、一度に100件以内のファイルを選択してください");
   for (const file of files) authorizedInputs.set(file.filePath, file);
   return { ok: true, files, rejected };
 }
 
 handle("files:select", async (_event, category) => {
   if (typeof category !== "string" || !Object.hasOwn(CONVERSION_FORMATS, category)) return { ok: false, message: "カテゴリを選択してください" };
-  const testPaths = process.env.CONVERTBOX_TEST_INPUTS
-    ? JSON.parse(process.env.CONVERTBOX_TEST_INPUTS)
-    : process.env.CONVERTBOX_TEST_INPUT ? [process.env.CONVERTBOX_TEST_INPUT] : null;
   const source = category === "videoToAudio" ? "video" : category;
-  const result = testPaths ? { filePaths: testPaths } : await dialog.showOpenDialog({
+  const result = await dialog.showOpenDialog({
     title: "変換するファイルを選択（複数選択できます）", properties: ["openFile", "multiSelections"],
     filters: [{ name: "対応するファイル", extensions: FORMATS[source].map((format) => format.toLowerCase()) }]
   });
@@ -227,19 +217,41 @@ handle("files:drop", (_event, request) => {
   try { return authorizeFiles(request?.paths, request?.category); }
   catch (error) { return { ok: false, message: error.message }; }
 });
+handle("files:retain", (_event, paths) => {
+  if (!Array.isArray(paths) || paths.length > 100 || paths.some((filePath) => typeof filePath !== "string")) {
+    throw new Error("選択したファイルの一覧が不正です");
+  }
+  const selected = new Set(paths);
+  for (const filePath of authorizedInputs.keys()) {
+    if (!selected.has(filePath)) authorizedInputs.delete(filePath);
+  }
+});
+
+function updatePreferences(next) {
+  writePreferences(preferencesPath, next);
+  preferences = next;
+  outputDirectory = next.outputDirectory;
+}
+
+handle("preferences:get", () => preferences);
+handle("preferences:update", (_event, changes) => {
+  updatePreferences({ ...normalizePreferences(changes), outputDirectory });
+});
 
 handle("output:select-directory", async () => {
-  const testDirectory = process.env.CONVERTBOX_TEST_DIRECTORY;
-  const result = testDirectory ? { filePaths: [testDirectory] } : await dialog.showOpenDialog({
+  const result = await dialog.showOpenDialog({
     title: "変換後のファイルをまとめて保存するフォルダ", properties: ["openDirectory", "createDirectory"]
   });
   if (result.canceled || !result.filePaths.length) return { ok: false, canceled: true };
   const directory = path.resolve(result.filePaths[0]);
   if (!fs.statSync(directory).isDirectory()) return { ok: false, message: "保存先フォルダを選択してください" };
-  outputDirectory = directory;
+  updatePreferences({ ...preferences, outputDirectory: directory });
   return { ok: true, directory };
 });
-handle("output:clear-directory", () => { outputDirectory = null; return { ok: true }; });
+handle("output:clear-directory", () => {
+  updatePreferences({ ...preferences, outputDirectory: null });
+  return { ok: true };
+});
 
 function validateQueuedSettings(request) {
   validateConversionRequest({ ...request, filePath: "validated-at-enqueue" });
@@ -414,10 +426,7 @@ handle("conversion:download", async (_event, conversionId) => {
   savingConversions.add(conversionId);
   try {
     const extension = path.extname(converted.suggestedFileName).slice(1);
-    const testOutputPath = process.env.CONVERTBOX_TEST_OUTPUT;
-    const saveResult = testOutputPath
-      ? { canceled: false, filePath: testOutputPath }
-      : await dialog.showSaveDialog({
+    const saveResult = await dialog.showSaveDialog({
         title: `変換済み${{ video: "動画", audio: "音声", image: "画像" }[converted.category]}をダウンロード`,
         defaultPath: converted.suggestedFileName,
         filters: [{ name: `${converted.targetFormat} ${{ video: "動画", audio: "音声", image: "画像" }[converted.category]}`, extensions: [extension] }]
@@ -427,7 +436,7 @@ handle("conversion:download", async (_event, conversionId) => {
     }
     assertWorkingDirectory(portablePaths.root, workingPath);
     assertTemporaryPath(workingPath, converted.temporaryPath);
-    await fs.promises.copyFile(converted.temporaryPath, saveResult.filePath);
+    await saveNewOutput(converted.temporaryPath, saveResult.filePath);
     savingConversions.delete(conversionId);
     removeConversionResult(conversionId);
     queue.markSaved(conversionId, saveResult.filePath);
@@ -437,6 +446,7 @@ handle("conversion:download", async (_event, conversionId) => {
       message: "変換済みファイルをダウンロードしました"
     };
   } catch (error) {
+    if (error.code === "EEXIST") return { ok: false, message: "既存のファイルを上書きできません。別の名前を指定してください" };
     return { ok: false, message: `ダウンロードに失敗しました: ${error.message}` };
   }
   finally { savingConversions.delete(conversionId); }
@@ -450,6 +460,7 @@ handle("conversion:discard", (_event, conversionId) => {
 handle("app:get-version", () => app.getVersion());
 handle("help:info", () => getHelpInfo(app.getVersion()));
 handle("help:notices", () => readNotices());
+handle("help:privacy", () => fs.promises.readFile(path.join(__dirname, "../../PRIVACY.md"), "utf8"));
 handle("help:check-release", () => checkRelease(app.getVersion()));
 handle("help:open-release", async () => {
   await shell.openExternal(RELEASE_URL);

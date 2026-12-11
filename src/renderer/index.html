@@ -12,7 +12,6 @@
       <header class="app-header">
         <img class="logo-mark" src="icon.png" alt="" aria-hidden="true" />
         <div>
-          <p class="eyebrow">PORTABLE FILE TOOL</p>
           <h1>ConvertBox</h1>
           <p class="subtitle">動画・音声・画像を、わかりやすく変換するためのデスクトップアプリ</p>
         </div>
@@ -28,7 +27,7 @@
         </details>
       </header>
 
-      <section class="converter-card" aria-labelledby="converter-title">
+      <section class="converter-card" aria-labelledby="converter-title" inert>
         <div class="section-heading">
           <span class="step-number">1</span>
           <div>
@@ -37,11 +36,11 @@
           </div>
         </div>
 
-        <div class="category-tabs" role="tablist" aria-label="ファイルカテゴリ">
-          <button class="category-button active" type="button" data-category="video">Video</button>
-          <button class="category-button" type="button" data-category="videoToAudio">動画 → 音声</button>
-          <button class="category-button" type="button" data-category="audio">Audio</button>
-          <button class="category-button" type="button" data-category="image">Image</button>
+        <div class="category-tabs" role="group" aria-label="変換カテゴリ">
+          <button class="category-button active" type="button" data-category="video" aria-pressed="true">動画</button>
+          <button class="category-button" type="button" data-category="videoToAudio" aria-pressed="false">動画から音声</button>
+          <button class="category-button" type="button" data-category="audio" aria-pressed="false">音声</button>
+          <button class="category-button" type="button" data-category="image" aria-pressed="false">画像</button>
         </div>
 
         <div class="divider"></div>
@@ -175,7 +174,8 @@
           <select id="feedback-category" required autofocus></select>
           <label class="select-label" for="feedback-message">詳細内容（必須）</label>
           <textarea id="feedback-message" rows="5" required aria-describedby="feedback-hint"></textarea>
-          <p id="feedback-hint">4,000文字相当まで。個人情報やパスワードは入力しないでください。</p>
+          <p id="feedback-hint">入力した内容と利用環境を、不具合や要望への対応のため運営者に送信します。4,000文字相当まで。個人情報やパスワードは入力しないでください。</p>
+          <button id="feedback-privacy" class="secondary-button" type="button">プライバシーポリシー</button>
         </div>
         <div id="feedback-status" class="status" role="status" hidden></div>
         <div class="help-actions">
@@ -203,6 +203,9 @@
         <p id="about-version"></p>
         <h3>ライセンス情報</h3>
         <pre id="about-notices" tabindex="0" aria-label="ライセンス情報"></pre>
+      </section>
+      <section id="help-privacy" hidden>
+        <pre id="privacy-text" tabindex="0" aria-label="プライバシーポリシー"></pre>
       </section>
       <form class="help-actions" method="dialog">
         <button id="open-release" class="secondary-button" type="button" hidden>GitHub の配布ページを開く</button>

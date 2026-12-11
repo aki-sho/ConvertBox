@@ -2,12 +2,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const net = require("node:net");
 const assert = require("node:assert/strict");
-const { spawn, execFile } = require("node:child_process");
+const { execFile } = require("node:child_process");
+const { launchDesktop } = require("./desktop-fixture");
 const { promisify } = require("node:util");
 const sharp = require("sharp");
 const exec = promisify(execFile);
 const root = path.resolve(__dirname, "..");
-const exe = path.resolve(process.argv[2] || path.join(root, "dist", `ConvertBox-Portable-${require("../package.json").version}.exe`));
 const parent = path.join(root, ".tmp");
 fs.mkdirSync(parent, { recursive: true });
 const temp = fs.mkdtempSync(path.join(parent, "feature-desktop-"));
@@ -33,13 +33,9 @@ async function main() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const port = server.address().port;
   await new Promise((resolve) => server.close(resolve));
-  const unpacked = fs.existsSync(path.join(path.dirname(exe), "resources/app.asar"));
-  const copied = path.join(temp, path.basename(exe));
-  if (!unpacked) fs.copyFileSync(exe, copied);
   const env = { ...process.env, CONVERTBOX_TEST_INPUTS: JSON.stringify(inputs.slice(0, 2)), CONVERTBOX_TEST_DIRECTORY: directory };
-  if (unpacked) env.PORTABLE_EXECUTABLE_DIR = temp;
   let stderr = "";
-  launcher = spawn(unpacked ? exe : copied, [`--remote-debugging-port=${port}`, "--disable-background-timer-throttling"], { windowsHide: true, stdio: ["ignore", "ignore", "pipe"], env });
+  launcher = launchDesktop(temp, [`--remote-debugging-port=${port}`, "--disable-background-timer-throttling"], env);
   launcher.stderr.on("data", (chunk) => { stderr = (stderr + chunk.toString()).slice(-12000); });
   exited = new Promise((resolve, reject) => { launcher.once("exit", resolve); launcher.once("error", reject); });
   let target;
@@ -75,6 +71,13 @@ async function main() {
     for (let attempt = 0; attempt < 300; attempt++) { if (await evaluate(expression)) return; await delay(100); }
     throw new Error(`${description}: ${await evaluate("document.querySelector('#status').textContent")}`);
   };
+  await wait("!document.querySelector('.converter-card').inert", "preferences loaded");
+  for (const [width, deviceScaleFactor] of [[640, 1], [480, 1.5], [360, 2]]) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height: 620, deviceScaleFactor, mobile: false });
+    assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true, `horizontal overflow at ${width}px`);
+  }
+  await send("Emulation.clearDeviceMetricsOverride");
+  assert.equal(await evaluate("document.querySelectorAll('.category-button[aria-pressed=true]').length"), 1);
   await evaluate("document.querySelector('[data-category=image]').click(); document.querySelector('#select-file-button').click()");
   await wait("document.querySelectorAll('#selected-files li').length === 2", "multi-file selection");
   // Use real disk-backed File objects so the preload's File capability check is exercised.
@@ -88,6 +91,8 @@ async function main() {
   assert.equal(fakeFileRejected, true);
   await evaluate("document.querySelector('#quality-preset').value='compact'; document.querySelector('#image-width').value='16'; document.querySelector('#image-height').value='16'; document.querySelector('#image-rotation').value='90'; document.querySelector('#select-output-directory').click()");
   await wait("!document.querySelector('#clear-output-directory').hidden", "output directory");
+  await evaluate("document.querySelector('#image-width').dispatchEvent(new Event('change', { bubbles: true }))");
+  await wait("window.convertBox.getPreferences().then(p => p.category === 'image' && p.options.image.width === 16 && p.options.preset === 'compact' && !!p.outputDirectory)", "preferences saved");
   await evaluate("document.querySelector('#convert-button').click()");
   await wait("(async()=>{ const jobs=await window.convertBox.getQueue(); return jobs.length===3 && jobs.every(j=>j.state==='completed' && j.saved); })()", "batch completion");
   const batch = await evaluate("window.convertBox.getQueue()");

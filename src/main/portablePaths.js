@@ -3,6 +3,8 @@ const path = require("path");
 const { app } = require("electron");
 
 function getAppRootPath() {
+  if (process.windowsStore) return path.join(app.getPath("appData"), "ConvertBox");
+
   if (process.env.PORTABLE_EXECUTABLE_DIR) {
     return process.env.PORTABLE_EXECUTABLE_DIR;
   }
@@ -19,7 +21,7 @@ function getBundledRuntimePath() {
     return path.join(process.resourcesPath, "portable", "bin");
   }
 
-  return path.join(getAppRootPath(), "portable", "bin");
+  return path.join(__dirname, "../../portable/bin");
 }
 
 function getPortableDataPaths() {

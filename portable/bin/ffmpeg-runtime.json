@@ -1,13 +1,10 @@
 {
-  "version": "9.0.2",
-  "provider": "Gyan Doshi (gyan.dev)",
-  "archiveUrl": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.7z",
-  "archiveSha256": "4705843ccaaf54257c16ad90f3e952ece33c17df964ecf7bfdbb0f49c7171077",
-  "checksumUrl": "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.7z.sha256",
-  "sourceCommit": "946fcce07b",
+  "version": "9.1",
+  "build": "9.1-convertbox.1",
+  "sourceCommit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
   "license": "GPL-3.0-or-later",
   "binaries": {
-    "ffmpeg.exe": "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec",
-    "ffprobe.exe": "f0d36ecbbdd3bcfac3efa078c96c7271c2e68b3810595552ac3b7f17e9a65c52"
+    "ffmpeg.exe": "2970e2e54acb64e27ea1519d3ecf7666ade17ce7b0436f64fea8e2807a0e2e2a",
+    "ffprobe.exe": "3bf793c258acce3460504143b26e88f2ab8db8d254fdcbfdd57108f52efa2853"
   }
 }

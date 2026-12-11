@@ -1,22 +1,25 @@
 {
   "name": "convertbox",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Portable file converter for video, audio, and image files with video-to-audio extraction",
-  "author": "ConvertBox contributors",
-  "license": "UNLICENSED",
+  "author": "aki-sho",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
     "check": "node scripts/check-project.js",
     "check:help": "node --test scripts/check-help.js",
+    "check:preferences": "node --test scripts/check-preferences.js",
     "check:video": "node scripts/check-video-conversion.js",
     "check:video-to-audio": "node scripts/check-video-to-audio.js",
     "check:audio": "node scripts/check-audio-conversion.js",
     "check:image": "node scripts/check-image-conversion.js",
     "prepare:icon": "node scripts/create-app-icon.js",
     "prepackage:portable": "npm run check:runtime && npm run prepare:icon",
-    "package:portable": "electron-builder --win portable",
+    "package:portable": "electron-builder --win portable --x64 --publish never",
+    "prepackage:msix": "npm run check:runtime && npm run prepare:icon && electron-builder --dir --win --x64 --publish never",
+    "package:msix": "node scripts/create-msix.js",
     "release:portable": "node scripts/prepare-portable-release.js && npm run package:portable && node scripts/create-portable-release.js",
     "check:shutdown": "node scripts/check-shutdown.js",
     "check:portable-shutdown": "node scripts/check-portable-shutdown.js",
@@ -29,6 +32,7 @@
   "build": {
     "appId": "com.convertbox.desktop",
     "productName": "ConvertBox",
+    "copyright": "Copyright © 2026 aki-sho",
     "artifactName": "ConvertBox-Portable-${version}.${ext}",
     "asar": true,
     "asarUnpack": [
@@ -37,8 +41,7 @@
       "src/converter/resourceLimits.js",
       "src/shared/formats.js",
       "src/shared/conversionOptions.js",
-      "node_modules/heic-decode/**/*",
-      "node_modules/libheif-js/**/*",
+      "third-party/heic-wasm/**/*",
       "node_modules/detect-libc/**/*",
       "node_modules/semver/**/*",
       "node_modules/sharp/**/*",
@@ -47,6 +50,17 @@
     "files": [
       "src/**/*",
       "THIRD_PARTY_NOTICES.md",
+      "EULA.txt",
+      "LICENSE",
+      "PRIVACY.md",
+      "third-party/heic-decode-ISC.txt",
+      "third-party/heic-wasm/**/*",
+      "third-party/ffmpeg-source.json",
+      "third-party/ffmpeg-build-inputs.json",
+      "third-party/ffmpeg-build-info.txt",
+      "third-party/image-sources.json",
+      "third-party/image-relinking.md",
+      "third-party/sharp-libvips-NOTICES.md",
       "package.json",
       "node_modules/**/*"
     ],
@@ -60,23 +74,29 @@
       }
     ],
     "directories": {
-      "output": "dist"
+      "output": "dist/${version}"
     },
     "win": {
       "icon": "build/icon.ico",
       "target": [
         "portable"
       ],
-      "signAndEditExecutable": false
+      "signExecutable": false
+    },
+    "portable": {
+      "useZip": true,
+      "unpackDirName": false
     }
   },
   "devDependencies": {
-    "archiver": "^5.3.2",
-    "electron": "40.10.2",
-    "electron-builder": "^24.13.3"
+    "archiver": "8.0.0",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
   },
   "dependencies": {
-    "heic-decode": "^2.1.0",
-    "sharp": "^0.35.1"
+    "sharp": "0.35.6"
+  },
+  "overrides": {
+    "tar": "8.1.7"
   }
 }

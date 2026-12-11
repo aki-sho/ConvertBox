@@ -1,17 +1,19 @@
 const api = window.convertBox;
 if (!api) throw new Error("ConvertBox APIの読み込みに失敗しました");
 const $ = (selector) => document.querySelector(selector);
-const labels = { video: "Video", videoToAudio: "動画 → 音声", audio: "Audio", image: "Image", unknown: "不明" };
-const presetLabels = { high: "高画質", standard: "標準", compact: "容量優先" };
+const labels = { video: "動画", videoToAudio: "動画 → 音声", audio: "音声", image: "画像", unknown: "不明" };
+const presetLabels = { high: "高画質・高音質", standard: "標準", compact: "容量優先" };
 const stateLabels = { queued: "待機中", running: "処理中", canceling: "中止中", preparing: "準備中", completed: "完了", failed: "失敗", canceled: "中止" };
 let activeCategory = "video";
 let files = [];
 let jobs = [];
 let completedConversionId = null;
 let selectionVersion = 0;
+let selectingFiles = false;
+let formats = Object.fromEntries(Object.entries(api.formats).map(([category, choices]) => [category, choices[0]]));
 
 function setStatus(message, type = "info") {
-  $("#status").textContent = message;
+  if ($("#status").textContent !== message) $("#status").textContent = message;
   $("#status").dataset.type = type;
 }
 
@@ -34,8 +36,15 @@ function updateOptions() {
     return option;
   }));
   $("#image-options").hidden = activeCategory !== "image";
-  document.querySelectorAll(".category-button").forEach((button) => button.classList.toggle("active", button.dataset.category === activeCategory));
+  $("#target-format").value = formats[activeCategory];
+  document.querySelectorAll(".category-button").forEach((button) => {
+    const selected = button.dataset.category === activeCategory;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
 }
+
+const retainSelection = () => api.retainFiles(files.map((file) => file.filePath));
 
 function renderSelection() {
   $("#file-name").textContent = files.length === 1 ? files[0].fileName : files.length ? `${files.length}件を選択` : "未選択";
@@ -55,6 +64,7 @@ function renderSelection() {
       selectionVersion++;
       renderSelection();
       hideAnalysis();
+      void safely(retainSelection);
     });
     item.append(name, remove);
     return item;
@@ -75,11 +85,17 @@ async function acceptFiles(result) {
   const source = activeCategory === "videoToAudio" ? "video" : activeCategory;
   const matching = result.files.filter((file) => file.category === source);
   const unique = new Map([...files, ...matching].map((file) => [file.filePath, file]));
-  if (unique.size > 100) return setStatus("選択できるファイルは100件までです", "error");
+  if (unique.size > 100) {
+    await retainSelection();
+    return setStatus("選択できるファイルは100件までです", "error");
+  }
   files = [...unique.values()];
   const version = ++selectionVersion;
   renderSelection();
   hideAnalysis();
+  await retainSelection();
+  if (version !== selectionVersion) return;
+  void safely(savePreferences);
   const skipped = result.rejected.length + result.files.length - matching.length;
   if (skipped) return setStatus(`${files.length}件を選択しました。非対応・別カテゴリ・上限超過の${skipped}件は追加しませんでした。`, "notice");
   setStatus(`${files.length}件を選択しました。設定を確認して変換してください。`);
@@ -113,13 +129,39 @@ async function acceptFiles(result) {
   setStatus(activeCategory === "videoToAudio" && !metadata.hasAudio ? "この動画には音声トラックがありません" : "解析が完了しました。変換先と設定を選んでください。", activeCategory === "videoToAudio" && !metadata.hasAudio ? "error" : "success");
 }
 
-function readSettings() {
+function readImageOptions() {
   const dimension = (id) => $(id).value.trim() === "" ? null : Number($(id).value);
+  return { width: dimension("#image-width"), height: dimension("#image-height"),
+    rotation: Number($("#image-rotation").value), autoOrient: $("#auto-orient").checked };
+}
+
+function readSettings() {
   return { category: activeCategory, targetFormat: $("#target-format").value,
-    options: { preset: $("#quality-preset").value, image: activeCategory === "image" ? {
-      width: dimension("#image-width"), height: dimension("#image-height"),
-      rotation: Number($("#image-rotation").value), autoOrient: $("#auto-orient").checked
-    } : {} } };
+    options: { preset: $("#quality-preset").value, image: activeCategory === "image" ? readImageOptions() : {} } };
+}
+
+function savePreferences() {
+  const image = readImageOptions();
+  if (!$("#image-width").validity.valid || !$("#image-height").validity.valid || image.width * image.height > 40_000_000) return;
+  return api.savePreferences({ category: activeCategory, formats, options: { preset: $("#quality-preset").value, image } });
+}
+
+function renderOutputDirectory(directory) {
+  $("#output-directory").textContent = directory || "未指定：1件の変換後に保存先を選びます";
+  $("#clear-output-directory").hidden = !directory;
+}
+
+async function requestFiles(select) {
+  if (selectingFiles) return;
+  selectingFiles = true;
+  const previousSelection = selectionVersion;
+  try {
+    const result = await select();
+    if (previousSelection === selectionVersion) await acceptFiles(result);
+    else await retainSelection();
+  } finally {
+    selectingFiles = false;
+  }
 }
 
 async function saveConversion(id) {
@@ -133,6 +175,7 @@ function actionButton(label, action) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = label;
+  button.dataset.action = label;
   button.addEventListener("click", () => safely(async () => {
     button.disabled = true;
     try { await action(); } finally { button.disabled = false; }
@@ -141,36 +184,54 @@ function actionButton(label, action) {
 }
 
 function renderQueue(snapshot) {
+  const list = $("#conversion-queue");
+  const onlyProgress = jobs.length === snapshot.length && jobs.every((previous, index) => {
+    const next = snapshot[index];
+    return previous.id === next.id && previous.state === next.state && previous.message === next.message
+      && previous.saved === next.saved && previous.outputPath === next.outputPath
+      && previous.conversionId === next.conversionId && previous.targetFormat === next.targetFormat;
+  });
+  const active = document.activeElement?.closest("#conversion-queue [data-action]");
+  const focusedJob = active?.closest("[data-job-id]")?.dataset.jobId;
   jobs = snapshot;
-  $("#conversion-queue").replaceChildren(...jobs.map((job) => {
-    const item = document.createElement("li");
-    item.dataset.jobId = job.id;
-    item.dataset.state = job.state;
-    const title = document.createElement("strong");
-    title.textContent = `${job.fileName} → ${job.targetFormat}`;
-    const details = document.createElement("p");
-    const image = job.options.image;
-    details.textContent = `${presetLabels[job.options.preset]}${job.category === "image" ? ` / ${image.width || "元の幅"} × ${image.height || "元の高さ"} / 回転 ${image.rotation}°${image.autoOrient ? " / 向き補正" : ""}` : ""}`;
-    const state = document.createElement("p");
-    state.textContent = `${stateLabels[job.state]}：${job.message}${job.outputPath ? ` / ${job.outputPath}` : ""}`;
-    const progress = document.createElement("progress");
-    progress.max = 100;
-    progress.value = job.progress;
-    progress.setAttribute("aria-label", `${job.fileName}の変換進捗`);
-    const actions = document.createElement("div");
-    actions.className = "job-actions";
-    if (["queued", "running"].includes(job.state)) actions.append(actionButton("中止", () => api.cancelJob(job.id)));
-    if (["completed", "failed", "canceled"].includes(job.state)) {
-      actions.append(actionButton("現在の設定で再実行", async () => {
-        if (activeCategory !== job.category) return setStatus(`再実行するには${labels[job.category]}カテゴリを選択し、設定してください`, "notice");
-        const response = await api.retryJob({ id: job.id, ...readSettings() });
-        if (!response.ok) setStatus(response.message, "error");
+  if (onlyProgress) {
+    jobs.forEach((job, index) => { list.children[index].querySelector("progress").value = job.progress; });
+  } else {
+    list.replaceChildren(...jobs.map((job) => {
+      const item = document.createElement("li");
+      item.dataset.jobId = job.id;
+      item.dataset.state = job.state;
+      const title = document.createElement("strong");
+      title.textContent = `${job.fileName} → ${job.targetFormat}`;
+      const details = document.createElement("p");
+      const image = job.options.image;
+      details.textContent = `${presetLabels[job.options.preset]}${job.category === "image" ? ` / ${image.width || "元の幅"} × ${image.height || "元の高さ"} / 回転 ${image.rotation}°${image.autoOrient ? " / 向き補正" : ""}` : ""}`;
+      const state = document.createElement("p");
+      state.textContent = `${stateLabels[job.state]}：${job.message}${job.outputPath ? ` / ${job.outputPath}` : ""}`;
+      const progress = document.createElement("progress");
+      progress.max = 100;
+      progress.value = job.progress;
+      progress.setAttribute("aria-label", `${job.fileName}の変換進捗`);
+      const actions = document.createElement("div");
+      actions.className = "job-actions";
+      if (["queued", "running"].includes(job.state)) actions.append(actionButton("中止", () => api.cancelJob(job.id)));
+      if (["completed", "failed", "canceled"].includes(job.state)) {
+        actions.append(actionButton("現在の設定で再実行", async () => {
+          if (activeCategory !== job.category) return setStatus(`再実行するには${labels[job.category]}カテゴリを選択し、設定してください`, "notice");
+          const response = await api.retryJob({ id: job.id, ...readSettings() });
+          if (!response.ok) setStatus(response.message, "error");
       }));
     }
     if (job.state === "completed" && !job.saved) actions.prepend(actionButton("保存", () => saveConversion(job.conversionId)));
     item.append(title, details, state, progress, actions);
     return item;
-  }));
+    }));
+    if (focusedJob) {
+      const item = list.querySelector(`[data-job-id="${CSS.escape(focusedJob)}"]`);
+      const button = [...(item?.querySelectorAll("[data-action]") ?? [])].find((candidate) => candidate.dataset.action === active.dataset.action);
+      (button || item?.querySelector("button") || $("#clear-finished")).focus({ preventScroll: true });
+    }
+  }
   completedConversionId = [...jobs].reverse().find((job) => job.state === "completed" && !job.saved)?.conversionId || null;
   $("#download-button").hidden = !completedConversionId;
   const current = jobs.find((job) => ["running", "canceling"].includes(job.state)) || jobs.at(-1);
@@ -183,7 +244,8 @@ function renderQueue(snapshot) {
   else setStatus(current.message, current.state === "failed" ? "error" : "info");
 }
 
-document.querySelectorAll(".category-button").forEach((button) => button.addEventListener("click", () => {
+document.querySelectorAll(".category-button").forEach((button) => button.addEventListener("click", () => safely(async () => {
+  if (activeCategory === button.dataset.category) return;
   activeCategory = button.dataset.category;
   files = [];
   selectionVersion++;
@@ -191,19 +253,33 @@ document.querySelectorAll(".category-button").forEach((button) => button.addEven
   renderSelection();
   hideAnalysis();
   setStatus(`${labels[activeCategory]}のファイルを選択してください`);
+  await retainSelection();
+  await savePreferences();
+})));
+$("#select-file-button").addEventListener("click", () => safely(() => requestFiles(() => api.selectFiles(activeCategory))));
+$("#clear-selection").addEventListener("click", () => safely(async () => {
+  files = [];
+  selectionVersion++;
+  renderSelection();
+  hideAnalysis();
+  await retainSelection();
 }));
-$("#select-file-button").addEventListener("click", () => safely(async () => acceptFiles(await api.selectFiles(activeCategory))));
-$("#clear-selection").addEventListener("click", () => { files = []; selectionVersion++; renderSelection(); hideAnalysis(); });
-$("#target-format").addEventListener("change", () => setStatus(`${$("#target-format").value} を変換先として選択しました。変換するボタンを押してください。`));
+$("#target-format").addEventListener("change", () => safely(async () => {
+  formats[activeCategory] = $("#target-format").value;
+  setStatus(`${formats[activeCategory]} を変換先として選択しました。変換するボタンを押してください。`);
+  await savePreferences();
+}));
+for (const id of ["#quality-preset", "#image-width", "#image-height", "#image-rotation", "#auto-orient"]) {
+  $(id).addEventListener("change", () => safely(savePreferences));
+}
 $("#select-output-directory").addEventListener("click", () => safely(async () => {
   const response = await api.selectOutputDirectory();
-  if (response.ok) { $("#output-directory").textContent = response.directory; $("#clear-output-directory").hidden = false; }
+  if (response.ok) renderOutputDirectory(response.directory);
   else if (!response.canceled) setStatus(response.message, "error");
 }));
 $("#clear-output-directory").addEventListener("click", () => safely(async () => {
   await api.clearOutputDirectory();
-  $("#output-directory").textContent = "未指定：1件の変換後に保存先を選びます";
-  $("#clear-output-directory").hidden = true;
+  renderOutputDirectory(null);
 }));
 $("#convert-button").addEventListener("click", () => safely(async () => {
   if (!files.length) return setStatus("変換するファイルを選択してください", "error");
@@ -228,11 +304,26 @@ zone.addEventListener("drop", (event) => {
   event.preventDefault();
   zone.classList.remove("drag-over");
   const dropped = [...event.dataTransfer.files];
-  safely(async () => acceptFiles(await api.importDroppedFiles(dropped, activeCategory)));
+  safely(() => requestFiles(() => api.importDroppedFiles(dropped, activeCategory)));
 });
 zone.addEventListener("keydown", (event) => { if (event.target === zone && ["Enter", " "].includes(event.key)) { event.preventDefault(); $("#select-file-button").click(); } });
 api.onQueueChanged(renderQueue);
-safely(async () => renderQueue(await api.getQueue()));
+void safely(async () => renderQueue(await api.getQueue()));
 api.getAppVersion().then((version) => { $("#app-version").textContent = `v${version}`; }).catch(() => {});
-updateOptions();
-renderSelection();
+void safely(async () => {
+  try {
+    const { category, formats: savedFormats, options, outputDirectory } = await api.getPreferences();
+    activeCategory = category;
+    formats = savedFormats;
+    $("#quality-preset").value = options.preset;
+    $("#image-width").value = options.image.width ?? "";
+    $("#image-height").value = options.image.height ?? "";
+    $("#image-rotation").value = options.image.rotation;
+    $("#auto-orient").checked = options.image.autoOrient;
+    renderOutputDirectory(outputDirectory);
+  } finally {
+    updateOptions();
+    renderSelection();
+    $(".converter-card").inert = false;
+  }
+});

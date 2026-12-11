@@ -35,6 +35,8 @@ async function checkIpc() {
   let finishConversion;
   let conversionSuccessful = false;
   let releaseCopy;
+  let destination = input;
+  const outputFiles = require("../src/main/outputFiles");
   let calls = 0;
   const converter = {
     analyzeVideo: async () => ({ width: 1 }), analyzeAudio: async () => ({}),
@@ -47,22 +49,28 @@ async function checkIpc() {
     terminateActiveProcesses: async () => {}
   };
   const stubs = {
-    fs: { ...fs, rmSync(file, ...args) { removals.push(file); return fs.rmSync(file, ...args); },
-      promises: { ...fs.promises, copyFile: async (...args) => { await new Promise((resolve) => { releaseCopy = resolve; }); return fs.promises.copyFile(...args); } } },
+    fs: { ...fs, rmSync(file, ...args) { removals.push(file); return fs.rmSync(file, ...args); } },
     path, crypto: require("node:crypto"), "node:url": require("node:url"),
     electron: { app, BrowserWindow: function (value) { options = value; return win; }, dialog: {
       showOpenDialog: async () => ({ canceled: false, filePaths: [input] }),
-      showSaveDialog: async () => ({ canceled: false, filePath: path.join(testRoot, "saved.mp4") })
+      showSaveDialog: async () => ({ canceled: false, filePath: destination })
     }, ipcMain: { handle(name, handler) { handlers.set(name, handler); } } },
     "../shared/formats": require("../src/shared/formats"), "./security": require("../src/main/security"),
     "./help": require("../src/main/help"),
     "../shared/conversionOptions": require("../src/shared/conversionOptions"),
-    "./conversionQueue": require("../src/main/conversionQueue"), "./outputFiles": require("../src/main/outputFiles"),
+    "./conversionQueue": require("../src/main/conversionQueue"), "./outputFiles": {
+      ...outputFiles,
+      async saveNewOutput(...args) {
+        if (destination !== input) await new Promise((resolve) => { releaseCopy = resolve; });
+        return outputFiles.saveNewOutput(...args);
+      }
+    },
+    "./preferences": require("../src/main/preferences"),
     "../converter/resourceLimits": require("../src/converter/resourceLimits"),
     "./shutdown": { installShutdown: () => ({ isQuitting: () => false }) },
     "../converter/converterService": converter, "../converter/imageConverterService": {},
     "../converter/heicDecoder": {},
-    "./portablePaths": { getBundledRuntimePath: () => "", getPortableDataPaths: () => ({ root: dataRoot, working, logs: dataRoot }), ensurePortableDataPaths: () => fs.mkdirSync(working, { recursive: true }) }
+    "./portablePaths": { getBundledRuntimePath: () => "", getPortableDataPaths: () => ({ root: dataRoot, working, logs: dataRoot, settings: dataRoot }), ensurePortableDataPaths: () => fs.mkdirSync(working, { recursive: true }) }
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, "src/main/main.js"), "utf8"), {
     require(name) { assert.ok(Object.hasOwn(stubs, name), name); return stubs[name]; },
@@ -107,6 +115,11 @@ async function checkIpc() {
   await new Promise((resolve) => setImmediate(resolve));
   finishConversion();
   const nextResult = await nextConversion;
+  const originalAttempt = await invoke("conversion:download", nextResult.conversionId);
+  assert.equal(originalAttempt.ok, false);
+  assert.match(originalAttempt.message, /上書き/);
+  assert.equal(fs.readFileSync(input, "utf8"), "test");
+  destination = path.join(testRoot, "saved.mp4");
   const downloading = invoke("conversion:download", nextResult.conversionId);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal((await invoke("conversion:download", nextResult.conversionId)).ok, false);
@@ -114,7 +127,17 @@ async function checkIpc() {
   releaseCopy();
   assert.equal((await downloading).ok, true);
   assert.equal(fs.readFileSync(path.join(testRoot, "saved.mp4"), "utf8"), "converted");
-  console.log("Security: IPC sender/frame, selected paths, traversal rejection, sandbox/navigation, concurrency passed");
+  await invoke("files:retain", []);
+  assert.equal((await invoke("video:analyze", input)).ok, false, "clearing the selection revokes the grant");
+  for (let batch = 0; batch < 11; batch++) {
+    const files = Array.from({ length: 100 }, (_, index) => path.join(testRoot, `selection-${batch}-${index}.mp4`));
+    for (const file of files) fs.writeFileSync(file, "test");
+    const selection = await invoke("files:drop", { category: "video", paths: files });
+    assert.equal(selection.ok, true);
+    assert.equal(selection.files.length, files.length);
+    await invoke("files:retain", []);
+  }
+  console.log("Security: trusted IPC, path checks, original preserved, retry save, selection cleanup and concurrency passed");
 }
 
 async function checkLimits() {
@@ -200,15 +223,24 @@ async function checkImageDeadlines() {
   let disposed = false;
   let done;
   const message = new Promise((resolve) => { done = resolve; });
-  const images = [{ width: 10000, height: 10000, decode() { decoded = true; } }];
-  images.dispose = () => { disposed = true; };
+  const images = [{
+    get_width: () => 10000,
+    get_height: () => 10000,
+    display() { decoded = true; },
+    free() { disposed = true; }
+  }];
+  const fixture = path.join(__dirname, "fixtures", "rainbow.heic");
+  const fakeRequire = Object.assign((name) => {
+    if (name === "node:worker_threads") return { isMainThread: false, workerData: { filePath: fixture }, parentPort: { postMessage: done } };
+    if (name === "./resourceLimits") return require("../src/converter/resourceLimits");
+    if (name === "node:fs/promises") return { ...require(name), readFile: async () => Buffer.alloc(0) };
+    if (name === "../../third-party/heic-wasm/libheif.js") return () => ({
+      HeifDecoder: class { decode() { return images; } },
+    });
+    return require(name);
+  }, { resolve: (name) => name });
   vm.runInNewContext(fs.readFileSync(path.join(root, "src/converter/heicDecoder.js"), "utf8"), {
-    require(name) {
-      if (name === "node:worker_threads") return { isMainThread: false, workerData: { filePath: input }, parentPort: { postMessage: done } };
-      if (name === "./resourceLimits") return require("../src/converter/resourceLimits");
-      if (name === "heic-decode") return { all: async () => images };
-      return require(name);
-    }, module: { exports: {} }, Buffer
+    require: fakeRequire, module: { exports: {} }, Buffer
   });
   assert.match((await message).error, /上限/);
   assert.equal(decoded, false);
